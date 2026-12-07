@@ -30,7 +30,6 @@ const CustomDataDownloadTable = ({ data, isLoading, onDownloadClick }: DataDownl
         }
         // Page text says reports are identified by UTC date and time — keep UTC, just readable.
         return `${intl.formatDate(value, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC`;
-
       },
     },
     {

@@ -1,6 +1,6 @@
 // TitanEd copy of the stock DataDownloadsPage for TSD-129 (readable Date Generated). Stock file is not changed.
 import messages from '@src/dataDownloads/messages';
-import { useIntl, getAuthenticatedHttpClient } from '@openedx/frontend-base';
+import { useIntl, getAuthenticatedHttpClient, logError } from '@openedx/frontend-base';
 import { CustomDataDownloadTable } from './CustomDataDownloadTable';
 import { GenerateReports } from '@src/dataDownloads/components/GenerateReports';
 import { useParams } from 'react-router-dom';
@@ -131,7 +131,7 @@ const CustomDataDownloadsPage = () => {
           startPolling();
         },
         onError: (error: any) => {
-          console.error('Error generating report:', error);
+          logError(error);
           const errorMessage = error?.response?.data?.error || intl.formatMessage(messages.generateReportError);
           showModal({
             title: intl.formatMessage(messages.generateReportError),
@@ -163,7 +163,7 @@ const CustomDataDownloadsPage = () => {
           startPolling();
         },
         onError: (error: any) => {
-          console.error('Error generating report:', error);
+          logError(error);
           const errorMessage = error?.response?.data?.error || intl.formatMessage(messages.generateReportError);
           setProblemResponsesError(errorMessage);
         }
@@ -176,7 +176,7 @@ const CustomDataDownloadsPage = () => {
   }
 
   return (
-    <>
+    <div className="tels-data-downloads">
       <h3 className="text-primary-700">{intl.formatMessage(messages.dataDownloadsTitle)}</h3>
       <p className="text-primary-700">{intl.formatMessage(messages.dataDownloadsDescription)}</p>
       <p className="text-primary-700">{intl.formatMessage(messages.dataDownloadsReportExpirationPolicyMessage)}</p>
@@ -189,7 +189,7 @@ const CustomDataDownloadsPage = () => {
         certificatesEnabled={courseInfo?.certificatesEnabled}
       />
       <PendingTasks />
-    </>
+    </div>
   );
 };
 

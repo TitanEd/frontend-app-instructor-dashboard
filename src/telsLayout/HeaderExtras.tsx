@@ -3,7 +3,7 @@
  * version of src/customHeaderExtras.jsx of the other TitanEd MFE forks. Keep the two in step.
  *
  *  - headerUser(): the name and picture the header shows (full name and profile picture from
- *    the user-dropdown-menu API of control-hub).
+ *    the user-dropdown-menu API of control-hub), shortened to 20 characters + ….
  *  - <HeaderExtras />: the notification bell and the light / dark mode switch, placed next to
  *    the user menu, the styles that put the profile picture before the name, the logo link
  *    to the site's home page (LMS), and the site's announcements for course teams above the
@@ -21,6 +21,7 @@ import {
 } from '@openedx/frontend-base';
 import { Icon, IconButton } from '@openedx/paragon';
 import { Nightlight, WbSunny } from '@openedx/paragon/icons';
+import DOMPurify from 'dompurify';
 
 import messages from './messages';
 
@@ -90,9 +91,13 @@ export const currentThemeVariant = (): ThemeVariant => {
  * The user as the header shows it: full name (the username when no name is set) and the
  * profile picture. `menu` is the response of /titaned/api/v1/user-dropdown-menu/.
  */
+// The header shows at most this many characters of the name, then "…" (as the LMS header).
+const HEADER_NAME_MAX = 20;
+const shortName = (name: string) => (name.length > HEADER_NAME_MAX ? `${name.slice(0, HEADER_NAME_MAX).trimEnd()}…` : name);
+
 export const headerUser = (authenticatedUser: User | null, menu: UserMenuResponse) => ({
   ...authenticatedUser,
-  username: menu?.full_name || menu?.username || authenticatedUser?.name || authenticatedUser?.username || '',
+  username: shortName(menu?.full_name || menu?.username || authenticatedUser?.name || authenticatedUser?.username || ''),
   avatar: menu?.profile_image?.image_url_small || authenticatedUser?.avatar,
 });
 
@@ -199,7 +204,7 @@ const Announcements = () => {
           <div className="tels-announcement__text">
             {item.title && <strong>{item.title} </strong>}
             {/* The message is cleaned of unsafe HTML by the LMS (alerts.views.announcement_payload). */}
-            <span dangerouslySetInnerHTML={{ __html: item.message }} />
+            <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.message || '') }} />
           </div>
           {item.dismissible && (
             <button
@@ -294,7 +299,7 @@ const HeaderExtras = () => {
       observer.disconnect();
       element.remove();
     };
-  }, []);
+  }, [intl]);
 
   const toggle = () => {
     const next: ThemeVariant = variant === 'dark' ? 'light' : 'dark';

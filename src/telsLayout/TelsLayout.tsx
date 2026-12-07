@@ -102,8 +102,14 @@ const TelsLayout = () => {
 
   useEffect(() => {
     let mounted = true;
-    fetchSiteFeatures().then((data) => { if (mounted) { setSiteFeatures(data); } });
-    return () => { mounted = false; };
+    fetchSiteFeatures().then((data) => {
+      if (mounted) {
+        setSiteFeatures(data);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   useEffect(() => {
