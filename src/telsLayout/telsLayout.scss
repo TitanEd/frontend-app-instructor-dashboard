@@ -101,6 +101,16 @@ html body {
   flex-direction: column;
   height: auto;
   min-height: 0;
+  // UI-57: flex item default min-width:auto expands to wide tables / rows and scrolls sideways.
+  min-width: 0;
+  max-width: 100%;
+
+  .page-content,
+  .tels-page-column,
+  #main-content {
+    min-width: 0;
+    max-width: 100%;
+  }
 
   .page-content {
     flex: 1 0 auto;
@@ -155,20 +165,26 @@ html body {
     padding: 0.75rem 0 0.5rem;
   }
 
+  // UI-04-instructor-dashboard: library ships fixed #B0B7C3 / #22223B / #6B7280;
+  // brand dark sets current/title with !important — override with tokens both themes.
   .ca-breadcrumb {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    // UI-68-instructor-dashboard: one line; long last crumb ellipsis (R7).
+    flex-wrap: nowrap;
     gap: 0;
+    min-width: 0;
+    max-width: 100%;
     margin-bottom: 0.5rem;
     font-size: .875rem;
     line-height: 1.5556;
-    color: var(--pgn-color-gray-500);
+    color: var(--pgn-color-text-muted) !important;
   }
 
   .ca-breadcrumb-icon {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     cursor: pointer;
 
     svg {
@@ -179,14 +195,24 @@ html body {
   }
 
   .ca-breadcrumb-divider {
+    flex-shrink: 0;
     margin: 0 0.5rem;
+    color: var(--pgn-color-text-muted) !important;
+  }
+
+  .ca-breadcrumb-current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--pgn-color-text-muted) !important;
   }
 
   .ca-title {
     font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.3;
-    color: var(--pgn-color-text-base);
+    color: var(--pgn-color-text-base) !important;
   }
 }
 
@@ -226,18 +252,17 @@ body:has(> .tels-announcements) .app-container {
   max-height: none;
 }
 
-// TSD-92: Grading tools in dark mode. The TitanEd library styles disabled primary buttons with
-// dark orange text (--primary-alt) on grey at 65% opacity, and the tool descriptions use bright
-// text-primary, so both were hard to read. Dark mode only; light mode is unchanged.
-// This file is built into @layer app, so plain values need !important, and Paragon's
-// .text-primary (!important, earlier layer) is recoloured through its colour variable instead.
-// Fixed light values: Paragon's gray scale is inverted in dark mode, so gray tokens come out dark.
-html[data-paragon-theme-variant="dark"] body.tels-custom-instructor-dashboard {
-  .btn-primary:disabled,
-  .btn-primary.disabled {
-    color: #f3f4f6 !important;
-  }
+// UI-02-instructor-dashboard: disabled buttons were grey #ADADAD (Paragon $gray-300) with
+// primary text + opacity .65 (~2.2:1). Brand/Paragon !important lives in CSS layer 'paragon';
+// for !important the earlier layer wins over this file's 'app' layer — real override is in
+// @layer paragon at the bottom of this file.
 
+// TSD-92: Grading tools in dark mode — tool descriptions use bright text-primary and were
+// hard to read. Dark mode only. This file is @layer app, so Paragon's .text-primary
+// (!important, earlier layer) is recoloured through its colour variable instead.
+// Fixed light values: Paragon's gray scale is inverted in dark mode, so gray tokens come out dark.
+// (Disabled-button contrast is UI-02 in @layer paragon at file end.)
+html[data-paragon-theme-variant="dark"] body.tels-custom-instructor-dashboard {
   .pgn__card p.text-primary {
     // Paragon's .text-primary (an earlier CSS layer, !important) reads this token, so set it here.
     --pgn-color-primary-base: #d1d5db;
@@ -255,7 +280,7 @@ html[data-paragon-theme-variant="dark"] body.tels-custom-instructor-dashboard {
 .header-container .usermenu-dropdown-mobile .dropdown-menu { right: 0; left: auto; }
 html[data-paragon-theme-variant="dark"] .header-container .usermenu-dropdown .dropdown-menu,
 html[data-paragon-theme-variant="dark"] .header-container .usermenu-dropdown-mobile .dropdown-menu {
-  background-color: #1f2937 !important; border-color: rgba(255, 255, 255, .16) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .5) !important;
+  background-color: var(--pgn-color-popover-bg) !important; border-color: rgba(255, 255, 255, .16) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .5) !important;
 }
 
 // Header menu toggle: after a click it keeps focus, and the brand (overrides/_buttons.scss,
@@ -267,3 +292,897 @@ html[data-paragon-theme-variant="dark"] .header-container .usermenu-dropdown-mob
   color: var(--pgn-color-text-inverse) !important;
 }
 
+// UI-26 / UI-64-instructor-dashboard: course key as one left-aligned text block
+// (no flex-wrap indent steps from mr/mx/ml on the spans). Desktop: wrap at '/' /
+// spaces; mid-token only when a token exceeds the line (break-word, not anywhere).
+// Phones (≤576px below): one line + ellipsis — ancestors may set break-all / anywhere.
+.tels-custom-instructor-dashboard .general-course-info .x-small {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--pgn-color-text-muted, var(--pgn-color-gray-500));
+
+  > span {
+    display: inline;
+    margin: 0 !important;
+    margin-inline: 0.15em !important;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  > span:first-child {
+    margin-inline-start: 0 !important;
+  }
+
+  > span:last-child {
+    margin-inline-end: 0 !important;
+  }
+}
+
+// UI-70-instructor-dashboard: "Active" status badge — dark green on green was unreadable.
+// Soft success surface + dark success text in light; solid success + white text in dark (≥4.5:1).
+.tels-custom-instructor-dashboard .general-course-info .badge.badge-success {
+  background-color: var(--pgn-color-success-100) !important;
+  color: var(--pgn-color-success-700) !important;
+}
+
+html[data-paragon-theme-variant="dark"] .tels-custom-instructor-dashboard .general-course-info .badge.badge-success {
+  background-color: var(--pgn-color-success-base) !important;
+  color: var(--pgn-color-white, var(--pgn-color-badge-text-success, #fff)) !important;
+}
+
+// UI-27: Grading "Grading Configuration and Settings" dropdown (~5px off screen at ~300px).
+.tels-custom-instructor-dashboard .main-content .pgn__action-row .dropdown-menu {
+  max-width: calc(100vw - 16px);
+}
+
+// Course tabs (~600–900px): Bootstrap .navbar-expand-* keeps collapse/nav nowrap — override.
+.tels-custom-instructor-dashboard nav.course-tabs-navigation.navbar {
+  overflow: visible;
+  height: auto;
+
+  .container-mw-xl.container-fluid {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // Beat .navbar-expand-* { display:flex; flex-basis:auto } so the row can wrap.
+  .navbar-collapse {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    flex-basis: 100%;
+    min-width: 0;
+    max-width: 100%;
+    row-gap: 0.25rem;
+  }
+
+  // List that holds div.nav-item (#course-nav / .navbar-nav.nav-tabs).
+  .navbar-nav.nav-tabs,
+  #course-nav {
+    flex-wrap: wrap !important;
+    min-width: 0;
+    max-width: 100%;
+    row-gap: 0.25rem;
+  }
+
+  a,
+  .nav-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+// Instructor dashboard tabs (InstructorNav: Navbar > Nav.nav-tabs > #instructor-nav).
+.tels-custom-instructor-dashboard .navbar #instructor-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  flex-basis: 100%;
+  row-gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tels-custom-instructor-dashboard .navbar .nav.nav-tabs {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  min-width: 0;
+}
+
+// Grading tab (~300px): card footers with Rescore / Override buttons overflow the card.
+.tels-custom-instructor-dashboard .pgn__card-footer {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0.5rem;
+
+  .btn {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+// narrow screens: wide tables scroll inside their box; table action buttons wrap
+.tels-custom-instructor-dashboard {
+  .pgn__data-table-layout,
+  .pgn__data-table-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    // UI-71 / R7: scroll cue lives on the table box, not the page.
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .pgn__data-table-container {
+    overflow-x: auto;
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pgn__data-table-actions {
+    flex-wrap: wrap;
+    row-gap: .5rem;
+    min-width: 0;
+  }
+
+  .pgn__data-table-actions-left,
+  .pgn__data-table-actions-right {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pgn__data-table-filters,
+  .pgn__data-table-filters-breakout-filter {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+
+    .btn-group,
+    .pgn__dropdown {
+      flex-wrap: wrap;
+      max-width: 100%;
+    }
+  }
+
+  .pgn__data-table-footer {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    row-gap: 0.5rem;
+  }
+
+  // UI-57 Cohorts: DisabledCohortsView — message + Enable Cohorts button in a non-wrapping flex row
+  // (~336px min) so .main-content scrolls sideways below ~330px.
+  .cohorts-title + .d-flex.bg-light-200 {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+
+    > p {
+      min-width: 0;
+      flex: 1 1 12rem;
+      overflow-wrap: anywhere;
+    }
+
+    > .btn {
+      flex-shrink: 1;
+    }
+  }
+
+  // UI-57 Cohorts: .cohorts-selector — select intrinsic min-width from option text + Add Cohort
+  // button (flex-shrink-0) exceed ~330px even when wrapped.
+  .cohorts-selector {
+    min-width: 0;
+    max-width: 100%;
+
+    > .form-control,
+    > select {
+      min-width: 0 !important;
+      max-width: 100%;
+      flex: 1 1 12rem;
+    }
+  }
+
+  // UI-57 Cohorts: CohortCard title + student-count sit in a nowrap .d-flex.
+  .pgn__card > .mx-4 > .d-flex.align-items-center {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+
+    > * {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // UI-57 Cohorts: CohortsForm content-group radio + select / warning+link in a nowrap row.
+  .pgn__form-radio-set .d-flex.align-items-center {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+
+    > .form-control,
+    > select,
+    > .d-flex {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    > .d-flex {
+      flex-wrap: wrap;
+    }
+  }
+
+  // UI-57 Cohorts: management Tabs ("Manage learners" / "Settings") stay on one nowrap line.
+  #cohort-management-tabs.nav-tabs,
+  #cohort-management-tabs .nav-tabs {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // UI-57 Data Downloads: report table columns (Date / Type / Name / Download) wider than the
+  // page (~402px); keep scroll inside the table box (layout + container above).
+  // GenerateReports tab labels ("Enrollment" / "Grading" / "Problem Response" / …) do not wrap.
+  .tels-data-downloads .pgn__card .nav-tabs {
+    flex-wrap: wrap !important;
+    row-gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // UI-57 Data Downloads: ReportSection / problem-responses buttons use .text-nowrap and stay
+  // wider than the card on phone widths.
+  .tels-data-downloads .btn.text-nowrap {
+    max-width: 100%;
+  }
+
+  // UI-57 Data Downloads: problem-responses Form.Group + Generate button in a permanent
+  // nowrap .d-flex.align-items-end.gap-3 row (~402px).
+  .tels-data-downloads .pgn__card .d-flex.align-items-end.gap-3 {
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    row-gap: 0.75rem;
+
+    > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .form-group,
+    .pgn__form-group {
+      flex: 1 1 12rem;
+    }
+  }
+
+  // UI-57 Data Downloads: problem-responses copy column uses .mw-xs (fixed max that still
+  // participates in a wide lg flex row); allow it to shrink.
+  .tels-data-downloads .pgn__card .mw-xs {
+    min-width: 0;
+    max-width: 100% !important;
+  }
+
+  // UI-57 Data Downloads: report buttons (btn btn-primary text-nowrap) wider than the screen
+  // below 576px because text-nowrap stops long labels wrapping.
+  @media (max-width: 575.98px) {
+    .tels-data-downloads .btn.text-nowrap {
+      max-width: 100%;
+      text-align: center;
+      height: auto;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Phone layouts (≤575.98px): R1–R9 deliberate one-column UI. Desktop unchanged.
+// UI-64…UI-69-instructor-dashboard (course key, enrollment grid, ORA summary,
+// grading tools, breadcrumb, other tabs: title/actions + input+button stacks).
+// ---------------------------------------------------------------------------
+@media (max-width: 575.98px) {
+  .tels-custom-instructor-dashboard {
+    // UI-64: Course Info course-id line — one line + ellipsis on phones (beats ancestor
+    // word-break: break-all / overflow-wrap: anywhere). Full text stays on title if present.
+    .general-course-info .x-small {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      word-break: normal;
+      overflow-wrap: normal;
+
+      > span {
+        word-break: normal;
+        overflow-wrap: normal;
+      }
+    }
+
+    // UI-65: Course Enrollment — .pgn__hstack → equal 2-col grid; each .flex-row is
+    // display:block (label above number). Bootstrap .flex-row { flex-direction:row !important }
+    // was keeping label+number on one line with no space ("All Enrollments11").
+    .pgn__hstack.pgn__stack-gap--5:has(> .flex-row),
+    *:has(> .flex-row > .text-gray-500.x-small):has(> .border-left.align-self-stretch) {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      column-gap: 1rem;
+      row-gap: 1rem;
+      align-items: start;
+      justify-items: start;
+      flex-wrap: unset;
+      width: 100%;
+      max-width: 100%;
+
+      > .border-left,
+      > .border-left.align-self-stretch {
+        display: none !important;
+      }
+
+      > .flex-row {
+        display: block !important;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        text-align: left;
+
+        > p,
+        > .d-flex {
+          display: block;
+          text-align: left;
+          margin-inline: 0;
+        }
+      }
+    }
+
+    // UI-66: Open Responses Summary — label-above-number grid; numbers share a baseline.
+    .row.mt-3.align-items-end,
+    .mt-3.row.align-items-end {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr));
+      column-gap: 1rem;
+      row-gap: 0.75rem;
+      align-items: end;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+
+      > .col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        width: auto;
+        max-width: none;
+        flex: none;
+        padding-left: 0;
+        padding-right: 0;
+        min-width: 0;
+
+        > .x-small {
+          display: flex;
+          align-items: flex-end;
+          min-height: 2.5rem;
+          width: 100%;
+          text-align: left;
+
+          > p {
+            margin-bottom: 0;
+          }
+        }
+
+        > .lead {
+          width: 100%;
+          text-align: left;
+
+          > p {
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+
+    // Open Responses: Total Units / Total Assessments stack → same auto-fill grid.
+    h3.text-primary-700.mb-3 + *:has(> div > .x-small.text-gray-500):has(> div > .d-flex.align-items-center.lead) {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr));
+      column-gap: 1rem;
+      row-gap: 0.75rem;
+      align-items: end;
+      width: 100%;
+      max-width: 100%;
+
+      > div {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+
+        > .x-small {
+          display: flex;
+          align-items: flex-end;
+          min-height: 2.5rem;
+          width: 100%;
+        }
+      }
+    }
+
+    // UI-67 / UI-69: page title + actions (Grading Tools, Enrollments, Course Team, …)
+    // — title on its own line; actions row below, left-aligned.
+    .main-content .d-flex.justify-content-between.align-items-center:has(> h3),
+    .main-content .d-flex.justify-content-between.align-items-center.mb-3:has(> h3) {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 100%;
+
+      > h3 {
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 0;
+        text-align: left;
+      }
+
+      > .pgn__action-row,
+      > div:not(h3) {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    // UI-67: Specify Learner / Specify Problem — full width of card body; input fills the
+    // row; Select below left-aligned. DOM: .gap-4 > .w-50 > .pgn__form-group >
+    // .d-flex.align-items-center > .pgn__form-control-decorator-group + Select.
+    // (.w-50 width override is in @layer paragon below — Bootstrap .w-50 is unlayered
+    // !important and beats @layer app.)
+    .main-content .d-flex.justify-content-between.gap-4:has(.form-group),
+    .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem !important;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+
+      > .w-50,
+      > [class*="w-"],
+      > .form-group,
+      > .pgn__form-group {
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .form-group,
+      .pgn__form-group {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      // UI-72: labels left-aligned; info icon sits inline after the label text
+      // (Specify Problem uses Form.Label.d-flex + Icon — must NOT get the input stack column).
+      .form-label,
+      .pgn__form-label,
+      label.form-label,
+      label.d-flex {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap;
+        align-items: center !important;
+        justify-content: flex-start;
+        gap: 0.25rem;
+        text-align: left;
+        align-self: flex-start;
+        width: auto;
+        max-width: 100%;
+      }
+
+      // Input above Select: column so the field takes the full card-body row (~210px),
+      // not ~185px beside the button. Exclude <label> — Specify Problem label also has
+      // .d-flex.align-items-center and was wrongly stacked (centred text + icon on two lines).
+      .form-group > .d-flex.align-items-center:not(label):not(.form-label),
+      .pgn__form-group > .d-flex.align-items-center:not(label):not(.form-label) {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch !important;
+        gap: 0.5rem;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+
+        > .pgn__form-control-decorator-group,
+        > .form-control:not(.d-none),
+        > input:not(.d-none) {
+          flex: 1 1 auto;
+          display: flex;
+          min-width: 0;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 !important;
+          box-sizing: border-box;
+        }
+
+        > .pgn__form-control-decorator-group {
+          .form-control,
+          input {
+            flex: 1 1 auto;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box;
+          }
+        }
+
+        > .btn,
+        > button {
+          flex: 0 0 auto;
+          width: auto;
+          max-width: 100%;
+          align-self: flex-start;
+        }
+      }
+    }
+
+    // Grading tools outer card fills the content column (no empty right strip).
+    .main-content .pgn__card.bg-light-200.p-4,
+    .main-content .pgn__card.bg-light-200 {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    // Form groups with a visible input + Select side-by-side → stacked column
+    // (other tabs / card footers). Skip selected-learner rows (avatar + Change; input .d-none).
+    // Skip the Specify Learner/Problem row above (handled with wrap + decorator-group).
+    .main-content .pgn__card-footer .d-flex.align-items-center.gap-2:has(.form-control),
+    .main-content .pgn__card-footer .d-flex.align-items-center.gap-2:has(input),
+    .main-content .d-flex.align-items-center.gap-2:has(> .form-control),
+    .main-content .d-flex.align-items-center.gap-2:has(> input) {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 100%;
+
+      > .form-control:not(.d-none),
+      > .pgn__form-control:not(.d-none),
+      > input.form-control:not(.d-none),
+      > input:not(.d-none) {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 auto;
+        margin: 0 !important;
+      }
+
+      > .btn,
+      > button {
+        align-self: flex-start;
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
+    // Grading current-score strip: stack username/score/attempts above View Progress.
+    .main-content .pgn__card .justify-content-between.align-items-center:has(a.btn),
+    .main-content .pgn__card [class*="justify-content-between"]:has(.lead) {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+      align-items: flex-start !important;
+      max-width: 100%;
+
+      > * {
+        min-width: 0;
+        max-width: 100%;
+      }
+    }
+
+    // UI-69: table toolbars (date extensions, special exams allowances) — stack controls.
+    .main-content .d-flex.justify-content-between.align-items-start:has(.pgn__data-table-status),
+    .main-content .d-flex.justify-content-between.align-items-start.pt-1,
+    .main-content .bg-light-200.d-flex.justify-content-between.align-items-center.p-3 {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 100%;
+
+      > * {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      > .btn,
+      > button {
+        width: auto;
+        align-self: flex-start;
+      }
+    }
+
+    // UI-69: data downloads — problem location input + Generate stacked (not ~30px input).
+    .tels-data-downloads .pgn__card .d-flex.align-items-end.gap-3 {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 0.5rem !important;
+
+      > .form-group,
+      > .pgn__form-group {
+        width: 100%;
+        max-width: 100%;
+        flex: 1 1 auto;
+      }
+
+      > .btn,
+      > button {
+        align-self: flex-start;
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
+    // GenerateReports section rows: title/description + button stack on phones.
+    .tels-data-downloads .d-lg-flex.justify-content-between.align-items-center {
+      flex-direction: column;
+      align-items: flex-start !important;
+      gap: 0.5rem;
+
+      > * {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      > .btn,
+      .btn {
+        width: auto;
+        max-width: 100%;
+      }
+    }
+
+    // Horizontal ActionCards (grading tools rows): body then actions, left-aligned.
+    .main-content .pgn__card.bg-light-200.border-gray-500 {
+      flex-direction: column !important;
+      align-items: stretch;
+
+      > .pgn__card-body,
+      > .pgn__card-footer {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      > .pgn__card-footer {
+        justify-content: flex-start !important;
+        padding-inline-start: 0;
+      }
+    }
+
+    // Course team / enrollments action buttons wrap evenly, left edge.
+    .main-content .pgn__action-row {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.5rem;
+      max-width: 100%;
+    }
+
+    // UI-73: Enrollment Management actions — primary Enroll Learners first, Add Beta
+    // Testers next, kebab last (DOM is kebab → Beta → Enroll). One flex group, wrap,
+    // left-aligned; buttons may go full width, kebab at the end of the row.
+    // Slot may wrap the two buttons; `display: contents` keeps them in this flex.
+    .main-content .d-flex.justify-content-between.align-items-center:has(> h3)
+      > .pgn__action-row:has(.btn-primary) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 100%;
+
+      > *:not(.dropdown):not(.btn) {
+        display: contents;
+      }
+
+      .btn-primary {
+        order: 1;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .btn-outline-primary {
+        order: 2;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      > .dropdown {
+        order: 3;
+        flex: 0 0 auto;
+      }
+    }
+
+    // UI-71 / R7: instructor data tables (enrollments, course team, data downloads,
+    // special exams) — scroll inside the table wrapper; sensible column mins; do not
+    // crush cells via Paragon .pgn__data-table-cell-wrap { max-width: 20vw }.
+    .pgn__data-table-wrapper,
+    .pgn__data-table-container {
+      overflow-x: auto;
+      position: relative;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pgn__data-table {
+      // Grow with column mins so overflow-x on the wrapper kicks in.
+      width: max-content;
+      min-width: 100%;
+
+      th,
+      td,
+      .pgn__data-table-cell-wrap {
+        min-width: 8rem;
+        max-width: none;
+      }
+
+      th {
+        // Header row stays a normal thead (visible); table scrolls horizontally in-box.
+        white-space: nowrap;
+      }
+
+      // Username / email / most columns: single line (scroll horizontally instead of
+      // wrapping into a 5-line crush).
+      td,
+      td.pgn__data-table-cell-wrap {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      // Name-like 2nd column (enrollments fullName; exam/report names elsewhere): up to
+      // 2 lines. Avoid display:-webkit-box on <td> (breaks table layout); clip via max-height.
+      // Username stays col 1 (nowrap); email often col 3 (nowrap).
+      tbody td.pgn__data-table-cell-wrap:nth-child(2) {
+        white-space: normal;
+        line-height: 1.5;
+        max-height: 3em; // 2 lines
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-word;
+      }
+    }
+  }
+}
+
+// UI-57: Paragon's .text-nowrap { white-space: nowrap !important } is in layer 'paragon';
+// for !important, earlier layers win over 'app', so override must live in @layer paragon.
+// UI-67: same for Bootstrap .w-50 { width: 50% !important } on Specify Learner / Problem.
+// UI-72: same for Bootstrap .gap-2 on Specify Problem label (icon gap .25rem).
+// UI-02: same for brand/Paragon disabled .btn / .btn-primary (!important + opacity .65).
+@layer paragon {
+  @media (max-width: 575.98px) {
+    .tels-custom-instructor-dashboard .tels-data-downloads .btn.text-nowrap {
+      white-space: normal !important;
+    }
+
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) > .w-50,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) > .w-50,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) > [class*="w-"],
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) > [class*="w-"],
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) .form-group,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) .pgn__form-group,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) .pgn__form-control-decorator-group,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) .pgn__form-control-decorator-group {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) .form-label.d-flex,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) .form-label.d-flex,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.form-group) label.d-flex,
+    .tels-custom-instructor-dashboard .main-content .d-flex.justify-content-between.gap-4:has(.pgn__form-group) label.d-flex {
+      display: inline-flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 0.25rem !important;
+    }
+  }
+
+  // UI-02: beat brand/Paragon disabled btn !important in this same earlier layer.
+  // gray-700 on light-300 stays ≥4.5:1 in both themes (gray scale flips in dark).
+  .tels-custom-instructor-dashboard .btn:disabled,
+  .tels-custom-instructor-dashboard .btn.disabled,
+  .tels-custom-instructor-dashboard .btn-primary:disabled,
+  .tels-custom-instructor-dashboard .btn-primary.disabled {
+    background-color: var(--pgn-color-light-300) !important;
+    border-color: var(--pgn-color-light-400) !important;
+    color: var(--pgn-color-gray-700) !important;
+    opacity: 1 !important;
+    cursor: not-allowed;
+  }
+}
+
+
+@layer paragon {
+  /* ---------------------------------------------------------------- UI-111-instructor-dashboard: customizable select
+   *
+   * Chrome/Edge 135+: the open option list uses brand colours. Firefox/Safari keep the
+   * native OS picker (cannot be styled). The closed control keeps its existing border,
+   * radius, padding, height and font — only appearance opts into base-select.
+   */
+  @supports (appearance: base-select) {
+    .tels-custom-instructor-dashboard select {
+      appearance: base-select;
+      font-style: normal;
+    }
+
+    .tels-custom-instructor-dashboard select::picker(select) {
+      appearance: base-select;
+      border: 1px solid var(--pgn-color-border, var(--pgn-color-light-400));
+      border-radius: .5rem;
+      background: var(--pgn-color-bg-base);
+      padding: .25rem;
+      box-shadow: var(--pgn-elevation-box-shadow-down-2);
+      max-height: 50vh;
+    }
+
+    .tels-custom-instructor-dashboard select option {
+      padding: .5rem .75rem;
+      border-radius: .375rem;
+      color: var(--pgn-color-text-base);
+      font-style: normal;
+    }
+
+    .tels-custom-instructor-dashboard select option:hover,
+    .tels-custom-instructor-dashboard select option:focus-visible {
+      background: var(--pgn-color-primary-100, var(--pgn-color-light-200));
+    }
+
+    .tels-custom-instructor-dashboard select option:checked {
+      background: var(--pgn-color-primary-base);
+      color: var(--pgn-color-text-inverse, var(--pgn-color-white));
+      font-weight: 600;
+    }
+
+    .tels-custom-instructor-dashboard select option::checkmark {
+      display: none;
+    }
+
+    /* Paragon/Bootstrap paint the chevron via background-image — hide the UA picker-icon. */
+    .tels-custom-instructor-dashboard select.form-control::picker-icon,
+    .tels-custom-instructor-dashboard select.custom-select::picker-icon,
+    .tels-custom-instructor-dashboard select.pgn__form-control::picker-icon {
+      display: none;
+    }
+
+    /* Selects without a background-image chevron keep one base-select icon, tinted. */
+    .tels-custom-instructor-dashboard select:not(.form-control):not(.custom-select):not(.pgn__form-control)::picker-icon {
+      color: var(--pgn-color-text-base);
+    }
+  }
+}
