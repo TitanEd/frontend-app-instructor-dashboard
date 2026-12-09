@@ -17,14 +17,14 @@ import {
   Assignment, Calendar, EmojiEvents, Home, LmsBook, VideoCall,
 } from '@openedx/paragon/icons';
 import { useLocation } from 'react-router-dom';
-import { MainHeader, Sidebar, SidebarProvider } from './vendor/titaned-frontend-library';
+import { MainHeader, Sidebar, SidebarProvider } from './titanedFrontendLibrary';
 
 import CourseHeader from './CourseHeader';
 import CourseTabsExtras from './CourseTabsExtras';
 import HeaderExtras, { currentThemeVariant, headerUser, UserMenuResponse } from './HeaderExtras';
 import messages from './messages';
 
-import './vendor/titaned-frontend-library/index.css';
+import 'titaned-frontend-library/dist/index.css';
 import './telsLayout.scss';
 
 // Design tokens for the custom UI are scoped to this class

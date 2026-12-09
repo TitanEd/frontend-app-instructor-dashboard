@@ -15,3 +15,7 @@ above, and check `index.d.ts` still describes the props used in `TelsLayout.tsx`
 
 When the package drops that peer dependency (or the site root gets the override), delete this
 folder, add `titaned-frontend-library` to `dependencies` and import it by name.
+
+**Not used since 2026-12-08 (QA-15):** `TelsLayout.tsx` imports the npm package by name; the tutor indigo
+plugin (`mfe-dockerfile-pre-npm-install-site` patch) adds the published `titaned-frontend-library` to the
+site as a workspace package (`packages/titaned-frontend-library`). This copy is kept only as a reference.
