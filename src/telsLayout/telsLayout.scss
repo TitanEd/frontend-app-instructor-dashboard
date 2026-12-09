@@ -1186,3 +1186,15 @@ html[data-paragon-theme-variant="dark"] .tels-custom-instructor-dashboard .gener
     }
   }
 }
+
+// Scrollbars follow the page theme (light and dark): thin, token-coloured thumb on a
+// transparent track, so tables and panels never show the browser's white scrollbar.
+// Same rule in every MFE's TitanEd layout file. scrollbar-color is inherited from :root.
+:root {
+  scrollbar-color: var(--pgn-color-gray-300) transparent;
+}
+
+:root *,
+:root {
+  scrollbar-width: thin;
+}
