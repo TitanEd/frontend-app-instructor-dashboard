@@ -5,7 +5,8 @@
  * It replaces the layout of the site shell (slot org.openedx.frontend.slot.layout.main.v1)
  * while a route of this app is active: see src/slots.tsx. The stock header is not rendered;
  * its course bar (masquerade bar, course tabs) keeps its slots, so whatever the site puts
- * there still shows. The site footer is left out, as in the other TitanEd MFEs.
+ * there still shows. The site footer is left out, as in the other TitanEd MFEs; site-wide
+ * widgets such as the TELS Copilot go in the slot org.titaned.frontend.slot.copilot.v1.
  */
 import { useEffect, useState } from 'react';
 
@@ -19,6 +20,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import { MainHeader, Sidebar, SidebarProvider } from './titanedFrontendLibrary';
 
+import CopilotRefresh from './CopilotRefresh';
 import CourseHeader from './CourseHeader';
 import CourseTabsExtras from './CourseTabsExtras';
 import HeaderExtras, { currentThemeVariant, headerUser, UserMenuResponse } from './HeaderExtras';
@@ -224,6 +226,9 @@ const TelsLayout = () => {
             </div>
           </div>
         </div>
+        {/* The site footer is left out, so site-wide widgets (TELS Copilot) have their own slot. */}
+        <Slot id="org.titaned.frontend.slot.copilot.v1" />
+        <CopilotRefresh />
       </SidebarProvider>
     </div>
   );
