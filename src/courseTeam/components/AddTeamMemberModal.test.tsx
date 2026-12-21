@@ -257,4 +257,31 @@ describe('AddTeamMemberModal', () => {
     const saveButton = screen.getByText(messages.saveButton.defaultMessage);
     expect(saveButton).toBeEnabled();
   });
+
+  it('names everyone the server did not add, with the reason', async () => {
+    const addAlertMock = jest.fn();
+    (useAlert as jest.Mock).mockReturnValue({ showModal: showModalMock, addAlert: addAlertMock });
+    (useDebouncedFilter as jest.Mock).mockReturnValue({ inputValue: 'ghost, sleeper, broken, ok', handleChange: handleChangeMock });
+
+    renderWithAlertAndIntl(<AddTeamMemberModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByLabelText(messages.roleLabel.defaultMessage), 'admin');
+    await user.click(screen.getByText(messages.saveButton.defaultMessage));
+    mutateMock.mock.calls[0][1].onSuccess({
+      results: [
+        { identifier: 'ghost', error: true, userDoesNotExist: true, isActive: null },
+        { identifier: 'sleeper', error: true, userDoesNotExist: false, isActive: false },
+        { identifier: 'broken', error: true, userDoesNotExist: false, isActive: true },
+        { identifier: 'ok', error: false, userDoesNotExist: false, isActive: true },
+      ],
+    });
+
+    const alert = addAlertMock.mock.calls[0][0];
+    expect(alert.message).toBe(messages.notAddedToTeam.defaultMessage);
+    renderWithAlertAndIntl(<div>{alert.extraContent}</div>);
+    expect(screen.getByText(/Unknown learner: ghost/)).toBeInTheDocument();
+    expect(screen.getByText(/sleeper: this account is not activated yet/)).toBeInTheDocument();
+    expect(screen.getByText(/broken: could not be added/)).toBeInTheDocument();
+    expect(screen.queryByText(/ok:/)).not.toBeInTheDocument();
+  });
 });

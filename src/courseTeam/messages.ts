@@ -255,7 +255,22 @@ const messages = defineMessages({
     id: 'instruct.courseTeam.cannotRemoveOwnRole',
     defaultMessage: 'Admins cannot remove their own admin access.',
     description: 'Tooltip message displayed when a user tries to remove their own admin role',
-  }
+  },
+  notAddedToTeam: {
+    id: 'instruct.courseTeam.notAddedToTeam',
+    defaultMessage: 'These people were not added to the course team. Everyone else in the list was added.',
+    description: 'First line of the error listing people the server did not add to the course team'
+  },
+  inactiveTeamMember: {
+    id: 'instruct.courseTeam.inactiveTeamMember',
+    defaultMessage: '{learner}: this account is not activated yet, so it cannot join the course team',
+    description: 'Line of the error listing people not added to the course team: their account is not activated'
+  },
+  teamMemberNotAdded: {
+    id: 'instruct.courseTeam.teamMemberNotAdded',
+    defaultMessage: '{learner}: could not be added',
+    description: 'Line of the error listing people not added to the course team, when the server gave no reason'
+  },
 });
 
 export default messages;

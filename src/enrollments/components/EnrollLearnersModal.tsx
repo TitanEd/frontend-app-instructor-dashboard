@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { useIntl } from '@openedx/frontend-base';
+import type { MessageDescriptor } from 'react-intl';
 import { Button, FormControl, ModalDialog, Form } from '@openedx/paragon';
 import { useUpdateEnrollments } from '@src/enrollments/data/apiHook';
 import messages from '@src/enrollments/messages';
+import { enrollmentOutcome } from '@src/enrollments/utils/enrollmentOutcome';
 import { useAlert } from '@src/providers/AlertProvider';
 
 export interface EnrollLearnersModalProps {
@@ -28,16 +30,29 @@ const EnrollLearnersModal = ({
     const identifier = emails.split(/[\n,]+/).map(email => email.trim()).filter(Boolean);
     enrollLearners({ identifier, action: 'enroll', autoEnroll, emailStudents }, {
       onSuccess: (data) => {
-        const failedUsernames = data.results?.filter(user => user.invalidIdentifier).map(user => user.identifier) || [];
-        if (failedUsernames.length > 0) {
+        const { enrolled, alreadyEnrolled, pending, invalid, failed } = enrollmentOutcome(data);
+        const lines = (people: string[], message: MessageDescriptor) => people.map((learner) => (
+          <p key={learner} className="mb-0">• {intl.formatMessage(message, { learner })}</p>
+        ));
+        if (enrolled.length || alreadyEnrolled.length) {
+          addAlert({
+            type: 'success',
+            message: intl.formatMessage(messages.learnersEnrolledCount, { count: enrolled.length }),
+            extraContent: lines(alreadyEnrolled, messages.alreadyEnrolledLearner),
+          });
+        }
+        if (pending.length) {
+          addAlert({
+            type: 'warning',
+            message: intl.formatMessage(messages.learnersPendingCount, { count: pending.length }),
+            extraContent: lines(pending, messages.pendingLearner),
+          });
+        }
+        if (invalid.length || failed.length) {
           addAlert({
             type: 'danger',
-            message: intl.formatMessage(messages.failedEnrollLearners),
-            extraContent: (
-              failedUsernames.map((learner: string) => (
-                <p key={learner} className="mb-0">• {intl.formatMessage(messages.unknownLearner, { learner })}</p>
-              ))
-            )
+            message: intl.formatMessage(messages.learnersNotEnrolled),
+            extraContent: [...lines(invalid, messages.unknownLearner), ...lines(failed, messages.notEnrolledLearner)],
           });
         }
         setEmails('');

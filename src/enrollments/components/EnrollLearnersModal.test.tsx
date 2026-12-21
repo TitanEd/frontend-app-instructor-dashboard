@@ -21,9 +21,12 @@ jest.mock('@src/enrollments/data/apiHook', () => ({
   useUpdateEnrollments: jest.fn(),
 }));
 
+const mockAddAlert = jest.fn();
+
 jest.mock('@src/providers/AlertProvider', () => ({
   useAlert: () => ({
     showModal: mockShowModal,
+    addAlert: mockAddAlert,
   }),
   AlertProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -191,7 +194,9 @@ describe('EnrollLearnersModal', () => {
 
   it('calls onClose when mutation succeeds', async () => {
     const mutateWithCallback = (_users: string[], callbacks: any) => {
-      callbacks.onSuccess({ results: [{ identifier: 'test@example.com', invalidIdentifier: false }] });
+      callbacks.onSuccess({
+        results: [{ identifier: 'test@example.com', before: { user: true, enrollment: false }, after: { user: true, enrollment: true } }],
+      });
     };
     mutateMock.mockImplementation(mutateWithCallback);
 
@@ -281,5 +286,25 @@ describe('EnrollLearnersModal', () => {
       onSuccess: expect.any(Function),
       onError: expect.any(Function),
     });
+  });
+
+  it('says how many were enrolled and who waits for an account', async () => {
+    mockAddAlert.mockClear();
+    mutateMock.mockImplementation((_users: string[], callbacks: any) => callbacks.onSuccess({
+      results: [
+        { identifier: 'a', before: { user: true, enrollment: false }, after: { user: true, enrollment: true } },
+        { identifier: 'b', before: { user: true, enrollment: true }, after: { user: true, enrollment: true } },
+        { identifier: 'new@example.com', before: { user: false }, after: { user: false, enrollment: false, allowed: true } },
+      ],
+    }));
+    renderComponent();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(messages.userIdentifierPlaceholder.defaultMessage), 'a, b, new@example.com');
+    await user.click(screen.getByRole('button', { name: messages.saveButton.defaultMessage }));
+    const [success, pending] = mockAddAlert.mock.calls.map(([alert]) => alert);
+    expect(success).toEqual(expect.objectContaining({ type: 'success', message: '1 learner was enrolled.' }));
+    expect(pending).toEqual(expect.objectContaining({ type: 'warning' }));
+    expect(pending.message).toContain('1 person has no activated account yet');
+    expect(mockAddAlert).toHaveBeenCalledTimes(2);
   });
 });

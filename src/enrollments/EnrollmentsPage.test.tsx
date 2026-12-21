@@ -46,14 +46,15 @@ jest.mock('./data/apiHook', () => ({
   useUpdateBetaTesters: jest.fn(),
 }));
 
+const mockPermissions = { current: { admin: true, instructor: true, dataResearcher: false } as Record<string, boolean> };
 jest.mock('@src/data/apiHook', () => ({
-  useCourseInfo: () => ({ data: { permissions: { admin: true, instructor: true, dataResearcher: false } } }),
+  useCourseInfo: () => ({ data: { permissions: mockPermissions.current } }),
 }));
 
 jest.mock('./components/EnrollmentsList', () => {
-  return function MockEnrollmentsList({ onUnenroll, hideBetaTesters }: { onUnenroll: (learner: EnrolledLearner) => void, hideBetaTesters?: boolean }) {
+  return function MockEnrollmentsList({ onUnenroll, hideBetaTesters, canChangeBetaTesters }: { onUnenroll: (learner: EnrolledLearner) => void, hideBetaTesters?: boolean, canChangeBetaTesters?: boolean }) {
     return (
-      <div role="table" data-hide-beta-testers={String(!!hideBetaTesters)}>
+      <div role="table" data-hide-beta-testers={String(!!hideBetaTesters)} data-can-change-beta-testers={String(canChangeBetaTesters)}>
         <button onClick={() => onUnenroll({
           fullName: 'Tester',
           email: 'test@example.com',
@@ -220,6 +221,24 @@ describe('EnrollmentsPage', () => {
       renderWithAlertAndIntl(<EnrollmentsPage />);
 
       expect(screen.getByRole('table')).toHaveAttribute('data-hide-beta-testers', 'false');
+    });
+  });
+
+  describe('for course staff who are not course Admins', () => {
+    beforeEach(() => {
+      mockPermissions.current = { admin: false, instructor: false, staff: true };
+    });
+    afterEach(() => {
+      mockPermissions.current = { admin: true, instructor: true, dataResearcher: false };
+    });
+
+    it('offers no beta tester changes, which the platform would refuse, but keeps the column', () => {
+      renderWithAlertAndIntl(<EnrollmentsPage />);
+
+      expect(screen.queryByRole('button', { name: messages.addBetaTesters.defaultMessage })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: messages.enrollLearners.defaultMessage })).toBeInTheDocument();
+      expect(screen.getByRole('table')).toHaveAttribute('data-hide-beta-testers', 'false');
+      expect(screen.getByRole('table')).toHaveAttribute('data-can-change-beta-testers', 'false');
     });
   });
 

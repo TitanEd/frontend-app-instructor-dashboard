@@ -260,7 +260,27 @@ const messages = defineMessages({
     id: 'instruct.cohorts.editCohortError',
     defaultMessage: 'An error occurred while saving your changes. Please try again later.',
     description: 'Error message displayed when editing a cohort fails'
-  }
+  },
+  learnersAddedCount: {
+    id: 'instruct.cohorts.learnersAddedCount',
+    defaultMessage: '{countLearners, plural, =0 {No new learners were added to this cohort.} one {# learner has been added to this cohort.} other {# learners have been added to this cohort.}}',
+    description: 'Success message after adding learners to a cohort; counts those added and those moved from another cohort'
+  },
+  learnersNotAddedCount: {
+    id: 'instruct.cohorts.learnersNotAddedCount',
+    defaultMessage: '{countLearners, plural, one {# learner could not be added to this cohort.} other {# learners could not be added to this cohort.}}',
+    description: 'Error message after adding learners to a cohort; followed by one line per learner'
+  },
+  movedLearner: {
+    id: 'instruct.cohorts.movedLearner',
+    defaultMessage: '{learner} was moved from the cohort {previousCohort}',
+    description: 'Line of the success message: a learner who was in another cohort has been moved to this one'
+  },
+  invalidLearnerEmail: {
+    id: 'instruct.cohorts.invalidLearnerEmail',
+    defaultMessage: 'Not a valid email address: {learner}',
+    description: 'Line of the error message: the entry looks like an email address but is not a valid one'
+  },
 });
 
 export default messages;

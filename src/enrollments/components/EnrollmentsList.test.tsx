@@ -31,9 +31,9 @@ const mockLearners = [
   },
 ];
 
-const renderComponent = (onUnenroll = jest.fn(), onBetaTesterChange = jest.fn(), hideBetaTesters = false) => {
+const renderComponent = (onUnenroll = jest.fn(), onBetaTesterChange = jest.fn(), hideBetaTesters = false, canChangeBetaTesters = true) => {
   return renderWithIntl(
-    <EnrollmentsList onUnenroll={onUnenroll} onBetaTesterChange={onBetaTesterChange} hideBetaTesters={hideBetaTesters} />
+    <EnrollmentsList onUnenroll={onUnenroll} onBetaTesterChange={onBetaTesterChange} hideBetaTesters={hideBetaTesters} canChangeBetaTesters={canChangeBetaTesters} />
   );
 };
 
@@ -306,5 +306,12 @@ describe('EnrollmentsList', () => {
       const unenrollButtons = screen.getAllByRole('button', { name: /unenroll/i });
       expect(unenrollButtons).toHaveLength(2);
     });
+  });
+
+  it('keeps the beta tester column but no change action for people who may not change it', () => {
+    renderComponent(jest.fn(), jest.fn(), false, false);
+    expect(screen.getAllByText(messages.betaTester.defaultMessage).length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole('button', { name: messages.changeBetaTesterStatus.defaultMessage })).toHaveLength(0);
+    expect(screen.getAllByRole('button', { name: messages.unenrollButton.defaultMessage }).length).toBeGreaterThan(0);
   });
 });

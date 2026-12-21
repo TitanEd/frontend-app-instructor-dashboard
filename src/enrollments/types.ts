@@ -28,10 +28,21 @@ export interface UpdateBetaTestersParams {
   emailStudents?: boolean,
 }
 
+/** One side of an enrollment change, as the platform reports it. */
+export interface EnrollmentState {
+  user?: boolean,
+  enrollment?: boolean,
+  allowed?: boolean,
+  autoEnroll?: boolean,
+}
+
 export interface UpdateEnrollmentsResponse {
   results: {
     identifier: string,
-    invalidIdentifier: boolean,
+    invalidIdentifier?: boolean,
+    error?: boolean,
+    before?: EnrollmentState,
+    after?: EnrollmentState,
   }[],
 }
 
@@ -40,5 +51,6 @@ export interface UpdateBetaTestersResponse {
     identifier: string,
     userDoesNotExist: boolean,
     isActive: boolean | null,
+    error?: boolean,
   }[],
 }

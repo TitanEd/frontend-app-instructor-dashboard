@@ -45,15 +45,22 @@ const AddTeamMemberModal = ({
     const identifiers = inputValue.split(',').map(user => user.trim()).filter(user => user);
     addTeamMember({ identifiers, role: selectedRole, action: TEAM_MEMBER_ACTION.ALLOW }, {
       onSuccess: (data) => {
-        const failedUsernames = data.results?.filter(user => user.userDoesNotExist).map(user => user.identifier) || [];
-        if (failedUsernames.length > 0) {
+        // The endpoint answers 200 with one result per person; anyone it did not add is only marked there.
+        const failures = data.results?.filter(user => user.error || user.userDoesNotExist) || [];
+        if (failures.length > 0) {
           addAlert({
             type: 'danger',
-            message: intl.formatMessage(messages.failedToAddTeamMembers),
+            message: intl.formatMessage(messages.notAddedToTeam),
             extraContent: (
-              failedUsernames.map((learner: string) => (
-                <p key={learner} className="mb-0">• {intl.formatMessage(messages.unknownLearner, { learner })}</p>
-              ))
+              failures.map(({ identifier: learner, userDoesNotExist, isActive }) => {
+                let reason = messages.teamMemberNotAdded;
+                if (userDoesNotExist) {
+                  reason = messages.unknownLearner;
+                } else if (isActive === false) {
+                  reason = messages.inactiveTeamMember;
+                }
+                return <p key={learner} className="mb-0">• {intl.formatMessage(reason, { learner })}</p>;
+              })
             )
           });
         }

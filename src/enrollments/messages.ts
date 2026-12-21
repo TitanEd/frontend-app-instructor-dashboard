@@ -240,7 +240,42 @@ const messages = defineMessages({
     id: 'instruct.enrollments.revoke',
     defaultMessage: 'Revoke',
     description: 'Button label for revoking access',
-  }
+  },
+  learnersEnrolledCount: {
+    id: 'instruct.enrollments.learnersEnrolledCount',
+    defaultMessage: '{count, plural, =0 {No new learners were enrolled.} one {# learner was enrolled.} other {# learners were enrolled.}}',
+    description: 'Message after Enroll Learners: how many people were enrolled by the request'
+  },
+  alreadyEnrolledLearner: {
+    id: 'instruct.enrollments.alreadyEnrolledLearner',
+    defaultMessage: '{learner} was already enrolled',
+    description: 'Line under the Enroll Learners result: this person was enrolled before'
+  },
+  learnersPendingCount: {
+    id: 'instruct.enrollments.learnersPendingCount',
+    defaultMessage: '{count, plural, one {# person has no activated account yet and will be enrolled once they create or activate it.} other {# people have no activated account yet and will be enrolled once they create or activate it.}}',
+    description: 'Message after Enroll Learners for addresses without an account: they are enrolled when they register'
+  },
+  pendingLearner: {
+    id: 'instruct.enrollments.pendingLearner',
+    defaultMessage: '{learner}',
+    description: 'Line listing one person who will be enrolled once they create or activate their account'
+  },
+  learnersNotEnrolled: {
+    id: 'instruct.enrollments.learnersNotEnrolled',
+    defaultMessage: 'These were not enrolled:',
+    description: 'First line of the error listing what Enroll Learners could not enroll'
+  },
+  notEnrolledLearner: {
+    id: 'instruct.enrollments.notEnrolledLearner',
+    defaultMessage: '{learner}: could not be enrolled',
+    description: 'Line of the Enroll Learners error when the platform gave no reason'
+  },
+  betaTestersAddedCount: {
+    id: 'instruct.enrollments.betaTestersAddedCount',
+    defaultMessage: '{count, plural, one {# beta tester was added.} other {# beta testers were added.}}',
+    description: 'Message after Add Beta Testers: how many people became beta testers'
+  },
 });
 
 export default messages;

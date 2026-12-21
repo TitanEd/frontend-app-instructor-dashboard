@@ -24,6 +24,8 @@ const EnrollmentsPage = ({ hideBetaTesters = false, hideEnrollmentStatus = false
   const intl = useIntl();
   const { courseId = '' } = useParams<{ courseId: string }>();
   const { data: courseInfo } = useCourseInfo(courseId);
+  // The platform lets only course Admins and global staff change beta testers (permission `instructor.enroll_beta`).
+  const mayChangeBetaTesters = Boolean(courseInfo?.permissions?.admin || courseInfo?.permissions?.instructor);
   const { clearAlerts } = useAlert();
   const [isEnrollmentStatusModalOpen, setIsEnrollmentStatusModalOpen] = useState(false);
   const [isEnrollLearnersModalOpen, setIsEnrollLearnersModalOpen] = useState(false);
@@ -96,7 +98,7 @@ const EnrollmentsPage = ({ hideBetaTesters = false, hideEnrollmentStatus = false
           )}
           <Slot
             id={enrollmentActionsSlotId}
-            hideBetaTesters={hideBetaTesters}
+            hideBetaTesters={hideBetaTesters || !mayChangeBetaTesters}
             permissions={courseInfo?.permissions}
             onEnrollLearners={handleEnrollLearners}
             onAddBetaTesters={handleAddBetaTesters}
@@ -104,7 +106,12 @@ const EnrollmentsPage = ({ hideBetaTesters = false, hideEnrollmentStatus = false
         </ActionRow>
       </div>
       <AlertOutlet />
-      <EnrollmentsList onUnenroll={handleUnenroll} onBetaTesterChange={handleBetaTesterChange} hideBetaTesters={hideBetaTesters} />
+      <EnrollmentsList
+        onUnenroll={handleUnenroll}
+        onBetaTesterChange={handleBetaTesterChange}
+        hideBetaTesters={hideBetaTesters}
+        canChangeBetaTesters={mayChangeBetaTesters}
+      />
       <EnrollmentStatusModal isOpen={isEnrollmentStatusModalOpen} onClose={handleCloseEnrollmentStatusModal} />
       {selectedLearner && <UnenrollModal isOpen={isUnenrollModalOpen} learner={selectedLearner} onClose={handleUnenrollModalClose} />}
       <EnrollLearnersModal isOpen={isEnrollLearnersModalOpen} onClose={handleCloseEnrollLearnersModal} />

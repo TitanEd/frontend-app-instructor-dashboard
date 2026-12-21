@@ -198,8 +198,8 @@ describe('ManageLearners', () => {
 
       const callArgs = mutateMock.mock.calls[0][1];
       const response = {
-        added: ['user1@example.com'],
-        changed: ['user2@example.com'],
+        added: [{ username: 'user1', email: 'user1@example.com' }],
+        changed: [{ username: 'user2', email: 'user2@example.com', previousCohort: 'Group B' }],
         preassigned: [],
         present: ['user3@example.com'],
         unknown: []
@@ -234,7 +234,7 @@ describe('ManageLearners', () => {
       expect(addAlertMock).toHaveBeenCalledWith({
         type: 'error',
         message: expect.stringContaining('2'),
-        extraContent: expect.any(Array)
+        extraContent: expect.any(Object)
       });
     });
 
@@ -246,7 +246,7 @@ describe('ManageLearners', () => {
 
       const callArgs = mutateMock.mock.calls[0][1];
       const response = {
-        added: ['user1@example.com'],
+        added: [{ username: 'user1', email: 'user1@example.com' }],
         changed: [],
         preassigned: ['user2@example.com'],
         present: ['user3@example.com'],
@@ -276,7 +276,7 @@ describe('ManageLearners', () => {
       expect(addAlertMock).toHaveBeenCalledWith({
         type: 'error',
         message: expect.stringContaining('1'),
-        extraContent: expect.any(Array)
+        extraContent: expect.any(Object)
       });
     });
 
@@ -299,5 +299,35 @@ describe('ManageLearners', () => {
 
       expect(addAlertMock).not.toHaveBeenCalled();
     });
+  });
+
+  it('reports malformed addresses and learners moved from another cohort, with plurals', async () => {
+    renderWithAlertProvider();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(messages.learnersExample.defaultMessage), 'x');
+    await user.click(screen.getByRole('button', { name: /\+ Add Learners/i }));
+    mutateMock.mock.calls[0][1].onSuccess({
+      added: [],
+      changed: [{ username: 'qa_l1', email: 'qa_l1@example.com', previousCohort: 'Group B' }],
+      preassigned: [],
+      present: [],
+      unknown: [],
+      invalid: ['not-an-email@'],
+    });
+    const [success, error] = addAlertMock.mock.calls.map(([alert]) => alert);
+    expect(success.message).toBe('1 learner has been added to this cohort.');
+    expect(error.message).toBe('1 learner could not be added to this cohort.');
+    renderWithAlertAndIntl(<div>{success.extraContent}{error.extraContent}</div>);
+    expect(screen.getByText(/qa_l1 was moved from the cohort Group B/)).toBeInTheDocument();
+    expect(screen.getByText(/Not a valid email address: not-an-email@/)).toBeInTheDocument();
+  });
+
+  it('does not announce "0 learners added" when everyone was already in the cohort', async () => {
+    renderWithAlertProvider();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(messages.learnersExample.defaultMessage), 'x');
+    await user.click(screen.getByRole('button', { name: /\+ Add Learners/i }));
+    mutateMock.mock.calls[0][1].onSuccess({ added: [], changed: [], preassigned: [], present: ['qa_l1'], unknown: [] });
+    expect(addAlertMock.mock.calls[0][0].message).toBe('No new learners were added to this cohort.');
   });
 });

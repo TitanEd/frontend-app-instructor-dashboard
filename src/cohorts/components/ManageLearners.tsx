@@ -7,12 +7,19 @@ import { useAddLearnersToCohort } from '@src/cohorts/data/apiHook';
 import messages from '@src/cohorts/messages';
 import { useAlert } from '@src/providers/AlertProvider';
 
+interface CohortMember {
+  username: string,
+  email: string,
+}
+
+/** The cohort users endpoint's answer (camel-cased); `invalid` holds malformed e-mail addresses. */
 interface AddLearnersResponse {
-  added: string[],
-  changed: string[],
+  added: CohortMember[],
+  changed: (CohortMember & { previousCohort: string })[],
   preassigned: string[],
   present: string[],
   unknown: string[],
+  invalid?: string[],
 }
 
 const ManageLearners = () => {
@@ -25,6 +32,7 @@ const ManageLearners = () => {
 
   const handleAlertMessages = (response: AddLearnersResponse) => {
     const { added, changed, preassigned, present, unknown } = response;
+    const invalid = response.invalid ?? [];
     if (preassigned.length > 0) {
       addAlert({
         type: 'warning',
@@ -41,27 +49,36 @@ const ManageLearners = () => {
     if (present.length > 0 || added.length > 0 || changed.length > 0) {
       addAlert({
         type: 'success',
-        message: intl.formatMessage(messages.addLearnersSuccessMessage, {
+        message: intl.formatMessage(messages.learnersAddedCount, {
           countLearners: added.length + changed.length,
         }),
         extraContent: (
-          present.length > 0 && (
-            present.map((learner: string) => (
+          <>
+            {changed.map(({ username, previousCohort }) => (
+              <p key={username} className="mb-0">• {intl.formatMessage(messages.movedLearner, { learner: username, previousCohort })}</p>
+            ))}
+            {present.map((learner: string) => (
               <p key={learner} className="mb-0">• {intl.formatMessage(messages.existingLearner, { learner })}</p>
-            ))
-          ))
+            ))}
+          </>
+        )
       });
     }
-    if (unknown.length > 0) {
+    if (unknown.length > 0 || invalid.length > 0) {
       addAlert({
         type: 'error',
-        message: intl.formatMessage(messages.addLearnersErrorMessage, {
-          countLearners: unknown.length,
+        message: intl.formatMessage(messages.learnersNotAddedCount, {
+          countLearners: unknown.length + invalid.length,
         }),
         extraContent: (
-          unknown.map((learner: string) => (
-            <p key={learner} className="mb-0">• {intl.formatMessage(messages.unknownLearner, { learner })}</p>
-          ))
+          <>
+            {unknown.map((learner: string) => (
+              <p key={learner} className="mb-0">• {intl.formatMessage(messages.unknownLearner, { learner })}</p>
+            ))}
+            {invalid.map((learner: string) => (
+              <p key={learner} className="mb-0">• {intl.formatMessage(messages.invalidLearnerEmail, { learner })}</p>
+            ))}
+          </>
         )
       });
     }

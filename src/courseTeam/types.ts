@@ -23,6 +23,10 @@ export interface TeamMembersResponse {
   results: {
     identifier: string,
     userDoesNotExist: boolean,
+    /** True when the platform did not make the change for this person (unknown, not activated, or refused). */
+    error?: boolean,
+    /** False for an account that is not activated yet: the platform never adds those to a course team. */
+    isActive?: boolean | null,
   }[],
 }
 

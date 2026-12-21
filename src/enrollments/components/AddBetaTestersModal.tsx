@@ -37,6 +37,13 @@ const AddBetaTestersModal = ({
     const identifier = inputValue.split(/[\n,]+/).map(email => email.trim()).filter(Boolean);
     addBetaTesters({ identifier, action: 'add', autoEnroll, emailStudents }, {
       onSuccess: (data) => {
+        const added = data.results?.filter(user => !user.error && !user.userDoesNotExist && user.isActive !== false) || [];
+        if (added.length > 0) {
+          addAlert({
+            type: 'success',
+            message: intl.formatMessage(messages.betaTestersAddedCount, { count: added.length }),
+          });
+        }
         const failedUsernames = data.results?.filter(user => user.userDoesNotExist).map(user => user.identifier) || [];
         const inactiveUsernames = data.results?.filter(user => !user.isActive && user.isActive !== null && !user.userDoesNotExist).map(user => user.identifier) || [];
         if (failedUsernames.length > 0) {

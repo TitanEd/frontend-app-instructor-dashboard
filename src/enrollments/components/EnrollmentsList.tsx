@@ -19,6 +19,8 @@ const betaTesterOptions = [
 
 interface EnrollmentsListProps {
   hideBetaTesters: boolean,
+  /** False hides the grant / revoke beta tester action (the column stays). */
+  canChangeBetaTesters?: boolean,
   onUnenroll: (learner: EnrolledLearner) => void,
   onBetaTesterChange: (learner: EnrolledLearner) => void,
 }
@@ -73,7 +75,7 @@ const BetaTesterFilter = ({ column: { filterValue, setFilter } }: { column: { fi
   );
 };
 
-const EnrollmentsList = ({ hideBetaTesters, onUnenroll, onBetaTesterChange }: EnrollmentsListProps) => {
+const EnrollmentsList = ({ hideBetaTesters, canChangeBetaTesters = true, onUnenroll, onBetaTesterChange }: EnrollmentsListProps) => {
   const intl = useIntl();
   const { courseId = '' } = useParams();
   const [filters, setFilters] = useState({ page: 0, username: '', isBetaTester: '' });
@@ -155,7 +157,7 @@ const EnrollmentsList = ({ hideBetaTesters, onUnenroll, onBetaTesterChange }: En
         <Button className="pl-0" onClick={() => onUnenroll(original)} variant="link">
           {intl.formatMessage(messages.unenrollButton)}
         </Button>
-        {!hideBetaTesters && (
+        {!hideBetaTesters && canChangeBetaTesters && (
           <OverlayTrigger
             trigger="click"
             placement="bottom-end"
@@ -171,7 +173,7 @@ const EnrollmentsList = ({ hideBetaTesters, onUnenroll, onBetaTesterChange }: En
         )}
       </ActionRow>
     );
-  }, [intl, onBetaTesterChange, onUnenroll, hideBetaTesters]);
+  }, [intl, onBetaTesterChange, onUnenroll, hideBetaTesters, canChangeBetaTesters]);
 
   return (
     <DataTable
