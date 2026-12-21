@@ -20,3 +20,17 @@ export const allowanceTypesOptions = [
   { value: 'review_policy_exception', label: messages.reviewPolicy },
   { value: 'time_multiplier', label: messages.timeMultiplier },
 ];
+
+/**
+ * Browser limits of the allowance value: extra time is whole minutes (edx-proctoring refuses anything else),
+ * a time multiplier is usually a decimal such as 1.5 (a plain number field accepts whole numbers only).
+ */
+export const valueLimits = (allowanceType: string) => {
+  if (allowanceType === 'time_multiplier') {
+    return { min: 1, step: 'any' };
+  }
+  if (allowanceType === 'review_policy_exception') {
+    return {};
+  }
+  return { min: 0, step: 1 };
+};

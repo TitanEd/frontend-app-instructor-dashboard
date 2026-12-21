@@ -327,7 +327,7 @@ describe('specialExams api hooks', () => {
     };
 
     it('successfully adds allowance and invalidates queries', async () => {
-      mockAddAllowance.mockResolvedValue([mockAllowancesData.results[0]]);
+      mockAddAllowance.mockResolvedValue({ results: [{ identifier: 'john_doe', examId: 1, success: true }] });
 
       const { result } = renderHook(() => useAddAllowance(courseId), {
         wrapper: createWrapper(),
@@ -368,12 +368,12 @@ describe('specialExams api hooks', () => {
     const courseId = 'course-v1:edX+Test+2023';
     const deleteParams: DeleteAllowanceParams = {
       examId: 1,
-      userIds: [5],
+      userIds: ['john_doe'],
       allowanceType: 'additional_time_granted',
     };
 
     it('successfully deletes allowance and invalidates queries', async () => {
-      mockDeleteAllowance.mockResolvedValue(undefined);
+      mockDeleteAllowance.mockResolvedValue({ results: [{ identifier: 'john_doe', success: true }] });
 
       const { result } = renderHook(() => useDeleteAllowance(courseId), {
         wrapper: createWrapper(),

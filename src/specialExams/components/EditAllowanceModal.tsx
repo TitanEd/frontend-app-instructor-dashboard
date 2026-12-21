@@ -4,11 +4,12 @@ import { useIntl } from '@openedx/frontend-base';
 import { ActionRow, Button, Form, ModalDialog } from '@openedx/paragon';
 import SpecifyLearnerField from '@src/components/SpecifyLearnerField';
 import { useLearner } from '@src/data/apiHook';
-import { addLabel, addPlaceholder, allowanceTypesOptions } from '@src/specialExams/constants';
+import { addLabel, addPlaceholder, allowanceTypesOptions, valueLimits } from '@src/specialExams/constants';
 import { useAddAllowance } from '@src/specialExams/data/apiHook';
 import messages from '@src/specialExams/messages';
 import { Allowance } from '@src/specialExams/types';
 import { useAlert } from '@src/providers/AlertProvider';
+import { AllowanceResponse, failedAllowances, failureMessage } from '@src/specialExams/utils/allowanceResults';
 
 interface EditAllowanceModalProps {
   isOpen: boolean,
@@ -53,7 +54,12 @@ const EditAllowanceModal = ({ isOpen, onClose, allowance }: EditAllowanceModalPr
       userIds: [allowance.user.username],
       examIds: [allowance.proctoredExam.id],
     }, {
-      onSuccess: () => {
+      onSuccess: (data: AllowanceResponse) => {
+        const failures = failedAllowances(data);
+        if (failures.length) {
+          showModal({ message: failureMessage(intl, failures, messages.allowancesNotSaved), variant: 'danger' });
+          return;
+        }
         onClose();
       },
       onError: () => {
@@ -105,6 +111,7 @@ const EditAllowanceModal = ({ isOpen, onClose, allowance }: EditAllowanceModalPr
             <Form.Label className="text-primary-500 x-small">{intl.formatMessage(addLabel[editedAllowance.allowanceType || 'additional_time_granted'])}:</Form.Label>
             <Form.Control
               type={editedAllowance.allowanceType === 'review_policy_exception' ? 'text' : 'number'}
+              {...valueLimits(editedAllowance.allowanceType)}
               placeholder={intl.formatMessage(addPlaceholder[editedAllowance.allowanceType || 'additional_time_granted'])}
               name="value"
               value={editedAllowance.value}

@@ -73,7 +73,7 @@ describe('DeleteAllowanceModal', () => {
     expect(mockMutate).toHaveBeenCalledWith(
       {
         examId: mockAllowance.proctoredExam.id,
-        userIds: [mockAllowance.user.id],
+        userIds: [mockAllowance.user.username],
         allowanceType: mockAllowance.key,
       },
       expect.objectContaining({
@@ -110,6 +110,28 @@ describe('DeleteAllowanceModal', () => {
 
     // Simulate successful deletion
     onSuccessCallback!();
+    expect(defaultProps.onClose).toHaveBeenCalled();
+  });
+
+  it('keeps the dialog and names the learner when the server did not remove the allowance', async () => {
+    mockMutate.mockImplementation((_params, { onSuccess }) => onSuccess({
+      results: [{ identifier: 'john_doe', success: false, error: 'User not found' }],
+    }));
+    renderWithAlertAndIntl(<DeleteAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: messages.delete.defaultMessage }));
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+    expect(await screen.findByText(/The allowance was not removed/)).toBeInTheDocument();
+    expect(screen.getByText(/john_doe: no account has this username or email address/)).toBeInTheDocument();
+  });
+
+  it('closes when every result succeeded', async () => {
+    mockMutate.mockImplementation((_params, { onSuccess }) => onSuccess({
+      results: [{ identifier: 'john_doe', success: true }],
+    }));
+    renderWithAlertAndIntl(<DeleteAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: messages.delete.defaultMessage }));
     expect(defaultProps.onClose).toHaveBeenCalled();
   });
 });

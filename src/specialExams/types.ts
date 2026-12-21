@@ -81,7 +81,8 @@ export interface SpecialExam {
 
 export interface DeleteAllowanceParams {
   examId: number,
-  userIds: number[],
+  /** Usernames or e-mail addresses: the endpoint looks each one up as such (a numeric id matches no one). */
+  userIds: string[],
   allowanceType: string,
 }
 

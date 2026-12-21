@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useIntl } from '@openedx/frontend-base';
 import { ActionRow, Button, Form, ModalDialog } from '@openedx/paragon';
-import { addLabel, addPlaceholder, allowanceTypesOptions } from '@src/specialExams/constants';
+import { addLabel, addPlaceholder, allowanceTypesOptions, valueLimits } from '@src/specialExams/constants';
 import { useAddAllowance, useSpecialExams } from '@src/specialExams/data/apiHook';
 import messages from '@src/specialExams/messages';
 import { AddAllowanceForm, AddAllowanceParams } from '@src/specialExams/types';
 import { useAlert } from '@src/providers/AlertProvider';
+import { AllowanceResponse, failedAllowances, failureMessage } from '@src/specialExams/utils/allowanceResults';
 
 interface AddAllowanceModalProps {
   isOpen: boolean,
@@ -67,7 +68,14 @@ const AddAllowanceModal = ({ isOpen, onClose }: AddAllowanceModalProps) => {
     };
 
     addAllowance(allowanceData, {
-      onSuccess: () => {
+      onSuccess: (data: AllowanceResponse) => {
+        // The endpoint answers 200 with one result per learner and exam: a learner it could not find or a
+        // value it refused is only in there. Keep the form open so the entry can be corrected.
+        const failures = failedAllowances(data);
+        if (failures.length) {
+          showModal({ message: failureMessage(intl, failures, messages.allowancesNotSaved), variant: 'danger' });
+          return;
+        }
         handleClose();
       },
       onError: () => {
@@ -151,6 +159,7 @@ const AddAllowanceModal = ({ isOpen, onClose }: AddAllowanceModalProps) => {
             <Form.Label className="text-primary-500 x-small">{intl.formatMessage(addLabel[newAllowance.allowanceType || 'additional_time_granted'])}:</Form.Label>
             <Form.Control
               type={newAllowance.allowanceType === 'review_policy_exception' ? 'text' : 'number'}
+              {...valueLimits(newAllowance.allowanceType)}
               placeholder={intl.formatMessage(addPlaceholder[newAllowance.allowanceType || 'additional_time_granted'])}
               name="value"
               onChange={handleChanges}

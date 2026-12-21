@@ -2,6 +2,7 @@ import { getAuthenticatedHttpClient, camelCaseObject, snakeCaseObject } from '@o
 import { snakeCase } from 'lodash';
 import { getApiBaseUrl } from '@src/data/api';
 import { DataList } from '@src/types';
+import { AllowanceResponse } from '@src/specialExams/utils/allowanceResults';
 import { AddAllowanceParams, Allowance, Attempt, AttemptsParams, DeleteAllowanceParams, OnboardingParams, OnboardingStatus, ProctoringSettings, ResetAttemptParams, ResumeAttemptParams, SpecialExam } from '@src/specialExams/types';
 
 const getQueryParams = (params: AttemptsParams) => {
@@ -43,7 +44,7 @@ export const getAllowances = async (courseId: string, params: AttemptsParams): P
   return camelCaseObject(data);
 };
 
-export const addAllowance = async (courseId: string, newAllowance: AddAllowanceParams): Promise<Allowance[]> => {
+export const addAllowance = async (courseId: string, newAllowance: AddAllowanceParams): Promise<AllowanceResponse> => {
   const newAllowanceSnakeCase = snakeCaseObject(newAllowance);
   const { data } = await getAuthenticatedHttpClient().post(
     `${getApiBaseUrl()}/api/instructor/v2/courses/${courseId}/special_exams/allowances`,
@@ -52,13 +53,14 @@ export const addAllowance = async (courseId: string, newAllowance: AddAllowanceP
   return camelCaseObject(data);
 };
 
-export const deleteAllowance = async (courseId: string, params: DeleteAllowanceParams): Promise<void> => {
+export const deleteAllowance = async (courseId: string, params: DeleteAllowanceParams): Promise<AllowanceResponse> => {
   const snakeCaseParams = snakeCaseObject(params);
-  await getAuthenticatedHttpClient().delete(
+  const { data } = await getAuthenticatedHttpClient().delete(
     `${getApiBaseUrl()}/api/instructor/v2/courses/${courseId}/special_exams/${params.examId}/allowance`, {
       data: snakeCaseParams
     }
   );
+  return camelCaseObject(data);
 };
 
 export const getSpecialExams = async (courseId: string, examType: string): Promise<SpecialExam[]> => {

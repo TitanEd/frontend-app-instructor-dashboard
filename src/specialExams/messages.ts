@@ -320,7 +320,32 @@ const messages = defineMessages({
     id: 'instruct.specialExams.reviewDashboardTitle',
     defaultMessage: 'Proctoring Review Dashboard',
     description: 'Accessible title for the embedded proctoring review dashboard iframe'
-  }
+  },
+  allowancesNotSaved: {
+    id: 'instruct.specialExams.allowancesNotSaved',
+    defaultMessage: 'These allowances were not saved:',
+    description: 'First line of the message listing the learners whose allowance the server did not save'
+  },
+  allowanceNotRemoved: {
+    id: 'instruct.specialExams.allowanceNotRemoved',
+    defaultMessage: 'The allowance was not removed:',
+    description: 'First line of the message shown when the server did not remove an allowance'
+  },
+  allowanceUnknownLearner: {
+    id: 'instruct.specialExams.allowanceUnknownLearner',
+    defaultMessage: '{learner}: no account has this username or email address',
+    description: 'One line of the allowance error message: the username or email entered matches no account'
+  },
+  allowanceWholeMinutes: {
+    id: 'instruct.specialExams.allowanceWholeMinutes',
+    defaultMessage: '{learner}: extra time must be a whole number of minutes, 0 or more',
+    description: 'One line of the allowance error message: the extra time entered is negative or not a whole number'
+  },
+  allowanceUnknownError: {
+    id: 'instruct.specialExams.allowanceUnknownError',
+    defaultMessage: 'the server did not say why',
+    description: 'Used in an allowance error line when the server gave no reason'
+  },
 });
 
 export default messages;

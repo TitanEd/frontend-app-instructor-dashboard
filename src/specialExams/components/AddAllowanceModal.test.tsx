@@ -245,4 +245,58 @@ describe('AddAllowanceModal', () => {
     // Button should now be enabled
     await waitFor(() => expect(submitButton).toBeEnabled());
   });
+
+  const fillForm = async (user: ReturnType<typeof userEvent.setup>, users: string, allowanceType: string, value: string) => {
+    await user.type(screen.getByLabelText(new RegExp(messages.specifyLearners.defaultMessage)), users);
+    await user.selectOptions(screen.getByLabelText(new RegExp(messages.selectExamType.defaultMessage)), 'timed');
+    await waitFor(() => expect(screen.getByText('Midterm Exam')).toBeInTheDocument());
+    await user.click(screen.getByRole('checkbox', { name: 'Midterm Exam' }));
+    await user.selectOptions(screen.getByLabelText(new RegExp(messages.selectAllowanceType.defaultMessage)), allowanceType);
+    await user.type(screen.getByRole('spinbutton'), value);
+  };
+
+  it('accepts a decimal time multiplier', async () => {
+    renderWithAlertAndIntl(<AddAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await fillForm(user, 'user1', 'time_multiplier', '1.5');
+    const valueInput = screen.getByRole('spinbutton') as HTMLInputElement;
+    expect(valueInput).toHaveAttribute('step', 'any');
+    expect(valueInput.validity.valid).toBe(true);
+  });
+
+  it('asks for whole minutes of extra time', async () => {
+    renderWithAlertAndIntl(<AddAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await fillForm(user, 'user1', 'additional_time_granted', '-20');
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('min', '0');
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('step', '1');
+  });
+
+  it('keeps the form open and lists the learners the server did not accept', async () => {
+    mockMutate.mockImplementation((_params, { onSuccess }) => onSuccess({
+      results: [
+        { identifier: 'user1', examId: 1, success: true },
+        { identifier: 'ghost', examId: 1, success: false, error: 'Cannot find user against ghost' },
+      ],
+    }));
+    renderWithAlertAndIntl(<AddAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await fillForm(user, 'user1, ghost', 'additional_time_granted', '10');
+    await user.click(screen.getByRole('button', { name: messages.createAllowance.defaultMessage }));
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+    expect(await screen.findByText(/These allowances were not saved/)).toBeInTheDocument();
+    expect(screen.getByText(/ghost: no account has this username or email address/)).toBeInTheDocument();
+    expect(screen.queryByText(/user1:/)).not.toBeInTheDocument();
+  });
+
+  it('closes when every learner got the allowance', async () => {
+    mockMutate.mockImplementation((_params, { onSuccess }) => onSuccess({
+      results: [{ identifier: 'user1', examId: 1, success: true }],
+    }));
+    renderWithAlertAndIntl(<AddAllowanceModal {...defaultProps} />);
+    const user = userEvent.setup();
+    await fillForm(user, 'user1', 'additional_time_granted', '10');
+    await user.click(screen.getByRole('button', { name: messages.createAllowance.defaultMessage }));
+    expect(defaultProps.onClose).toHaveBeenCalled();
+  });
 });

@@ -322,10 +322,10 @@ describe('specialExams api', () => {
       const courseId = 'course-v1:edX+Test+2023';
       const deleteParams: DeleteAllowanceParams = {
         examId: 1,
-        userIds: [5],
+        userIds: ['john_doe'],
         allowanceType: 'additional_time_granted',
       };
-      const mockSnakeCaseData = { exam_id: 1, user_ids: [5], allowance_type: 'additional_time_granted' };
+      const mockSnakeCaseData = { exam_id: 1, user_ids: ['john_doe'], allowance_type: 'additional_time_granted' };
 
       mockHttpClient.delete.mockResolvedValue({});
       mockSnakeCaseObject.mockReturnValue(mockSnakeCaseData);
@@ -344,7 +344,7 @@ describe('specialExams api', () => {
       const courseId = 'course-v1:edX+Test+2023';
       const deleteParams: DeleteAllowanceParams = {
         examId: 1,
-        userIds: [5],
+        userIds: ['john_doe'],
         allowanceType: 'additional_time_granted',
       };
       const error = new Error('Failed to delete allowance');

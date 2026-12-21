@@ -5,6 +5,7 @@ import { useDeleteAllowance } from '@src/specialExams/data/apiHook';
 import messages from '@src/specialExams/messages';
 import { Allowance } from '@src/specialExams/types';
 import { useAlert } from '@src/providers/AlertProvider';
+import { AllowanceResponse, failedAllowances, failureMessage } from '@src/specialExams/utils/allowanceResults';
 
 interface DeleteAllowanceProps {
   allowance: Allowance,
@@ -18,8 +19,15 @@ const DeleteAllowanceModal = ({ allowance, isOpen, onClose }: DeleteAllowancePro
   const { mutate: deleteAllowance, isPending } = useDeleteAllowance(courseId);
   const { showModal } = useAlert();
   const handleDelete = () => {
-    deleteAllowance({ examId: allowance.proctoredExam.id, userIds: [allowance.user.id], allowanceType: allowance.key }, {
-      onSuccess: () => {
+    // The endpoint looks each entry up as a username or e-mail address and answers 200 with one result per
+    // learner, so a failure is only in the results.
+    deleteAllowance({ examId: allowance.proctoredExam.id, userIds: [allowance.user.username], allowanceType: allowance.key }, {
+      onSuccess: (data: AllowanceResponse) => {
+        const failures = failedAllowances(data);
+        if (failures.length) {
+          showModal({ message: failureMessage(intl, failures, messages.allowanceNotRemoved), variant: 'danger' });
+          return;
+        }
         onClose();
       },
       onError: () => {
