@@ -11,6 +11,7 @@ import type {
   RemoveExceptionRequest,
   RemoveInvalidationRequest,
 } from '@src/certificates/types';
+import { EmptyExceptionsFileError, parseExceptionsCsv, readFileText } from '@src/certificates/utils/exceptionsCsv';
 
 export const getIssuedCertificates = async (
   courseId: string,
@@ -60,23 +61,28 @@ export const grantBulkExceptions = async (
   return camelCaseObject(data);
 };
 
+/**
+ * Grants the exceptions listed in a CSV file. The platform has no upload endpoint for this, so the file is read
+ * here and its learners go through the same endpoint as the "Individual" tab, once per distinct note.
+ */
 export const uploadBulkExceptionsCsv = async (
   courseId: string,
   file: File,
 ): Promise<{ success: string[], errors: { learner: string, message: string }[] }> => {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const { data } = await getAuthenticatedHttpClient().post(
-    `${getApiBaseUrl()}/api/instructor/v2/courses/${courseId}/certificates/exceptions/bulk`,
-    formData,
-    {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    },
-  );
-  return camelCaseObject(data);
+  const rows = parseExceptionsCsv(await readFileText(file));
+  if (!rows.length) {
+    throw new EmptyExceptionsFileError();
+  }
+  const byNote = new Map<string, string[]>();
+  rows.forEach(({ learner, notes }) => byNote.set(notes, [...(byNote.get(notes) ?? []), learner]));
+  const result = { success: [] as string[], errors: [] as { learner: string, message: string }[] };
+  for (const [notes, learners] of byNote) {
+    // One request at a time: the endpoint creates the certificates of each learner it accepts.
+    const granted = await grantBulkExceptions(courseId, { learners, notes });
+    result.success.push(...(granted.success ?? []));
+    result.errors.push(...(granted.errors ?? []));
+  }
+  return result;
 };
 
 export const invalidateCertificate = async (
@@ -123,6 +129,17 @@ export const removeInvalidation = async (
       'Content-Type': 'application/json',
     },
   });
+};
+
+/**
+ * Whether learners of the course may ask for their own certificate. The platform's API can change this setting
+ * but does not return it; the TitanEd Orbit LMS answers it.
+ */
+export const getSelfGenerationEnabled = async (courseId: string): Promise<boolean> => {
+  const { data } = await getAuthenticatedHttpClient().get(
+    `${getApiBaseUrl()}/titaned/api/v2/certificate-settings/${courseId}/`,
+  );
+  return Boolean(data?.self_generation_enabled);
 };
 
 export const toggleCertificateGeneration = async (

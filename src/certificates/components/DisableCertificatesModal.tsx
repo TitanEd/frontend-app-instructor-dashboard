@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActionRow, Button, Form, ModalDialog } from '@openedx/paragon';
 import { useIntl } from '@openedx/frontend-base';
 import messages from '@src/certificates/messages';
@@ -7,7 +7,8 @@ interface DisableCertificatesModalProps {
   isOpen: boolean,
   isEnabled: boolean,
   onClose: () => void,
-  onConfirm: () => void,
+  /** Called with the state the box was set to, when it differs from the course's current setting. */
+  onConfirm: (enabled: boolean) => void,
   isSubmitting: boolean,
 }
 
@@ -21,9 +22,16 @@ const DisableCertificatesModal = ({
   const intl = useIntl();
   const [enabled, setEnabled] = useState(isEnabled);
 
+  // Each opening starts from the course's current setting (it may have loaded or changed since the last one).
+  useEffect(() => {
+    if (isOpen) {
+      setEnabled(isEnabled);
+    }
+  }, [isOpen, isEnabled]);
+
   const handleSave = () => {
     if (enabled !== isEnabled) {
-      onConfirm();
+      onConfirm(enabled);
     } else {
       onClose();
     }

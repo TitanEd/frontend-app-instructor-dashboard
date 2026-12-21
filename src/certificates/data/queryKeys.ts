@@ -9,6 +9,7 @@ export const certificatesQueryKeys = {
     [...certificatesQueryKeys.byCourse(courseId), 'issued', params] as const,
   tasks: (courseId: string, params: PaginationParams) =>
     [...certificatesQueryKeys.byCourse(courseId), 'tasks', params] as const,
+  selfGeneration: (courseId: string) => [...certificatesQueryKeys.byCourse(courseId), 'selfGeneration'] as const,
   generationHistory: (courseId: string, params: PaginationParams) =>
     [...certificatesQueryKeys.byCourse(courseId), 'generationHistory', params] as const,
 };

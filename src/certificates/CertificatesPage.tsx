@@ -23,11 +23,13 @@ import {
   useRegenerateCertificates,
   useRemoveException,
   useRemoveInvalidation,
+  useSelfGenerationEnabled,
   useToggleCertificateGeneration,
   useUploadBulkExceptionsCsv,
 } from '@src/certificates/data/apiHook';
 import { CertificateFilter } from '@src/certificates/types';
 import { CERTIFICATES_PAGE_SIZE, TAB_KEYS, MODAL_TITLES, ALERT_VARIANTS } from '@src/certificates/constants';
+import { EmptyExceptionsFileError } from '@src/certificates/utils/exceptionsCsv';
 import { getErrorMessage } from '@src/certificates/utils/errorHandling';
 import messages from '@src/certificates/messages';
 import './CertificatesPage.scss';
@@ -45,7 +47,7 @@ const CertificatesPage = () => {
   const [activeTab, setActiveTab] = useState<typeof TAB_KEYS.ISSUED | typeof TAB_KEYS.HISTORY>(TAB_KEYS.ISSUED);
   const [selectedUsername, setSelectedUsername] = useState('');
   const [selectedEmail, setSelectedEmail] = useState('');
-  const [isCertificateGenerationEnabled, setIsCertificateGenerationEnabled] = useState(true);
+  const { data: isCertificateGenerationEnabled = false } = useSelfGenerationEnabled(courseId);
 
   const [isGrantExceptionsOpen, setIsGrantExceptionsOpen] = useState(false);
   const [isInvalidateCertificateOpen, setIsInvalidateCertificateOpen] = useState(false);
@@ -132,7 +134,9 @@ const CertificatesPage = () => {
         onError: (error) => {
           showModal({
             title: intl.formatMessage(messages.errorModalTitle),
-            message: getErrorMessage(error, intl.formatMessage(messages.errorGrantException)),
+            message: error instanceof EmptyExceptionsFileError
+              ? intl.formatMessage(messages.csvNoLearners)
+              : getErrorMessage(error, intl.formatMessage(messages.errorGrantException)),
             variant: ALERT_VARIANTS.DANGER,
           });
         },
@@ -248,11 +252,9 @@ const CertificatesPage = () => {
     );
   }, [removeInval, selectedUsername, selectedEmail, showToast, showModal, intl]);
 
-  const handleToggleCertificateGeneration = useCallback(() => {
-    const newState = !isCertificateGenerationEnabled;
+  const handleToggleCertificateGeneration = useCallback((newState: boolean) => {
     toggleGeneration(newState, {
       onSuccess: () => {
-        setIsCertificateGenerationEnabled(newState);
         setIsDisableCertificatesOpen(false);
         showToast(
           newState
@@ -268,7 +270,7 @@ const CertificatesPage = () => {
         });
       },
     });
-  }, [isCertificateGenerationEnabled, toggleGeneration, showToast, showModal, intl]);
+  }, [toggleGeneration, showToast, showModal, intl]);
 
   const handleRegenerateCertificatesClick = useCallback(() => {
     // Don't open modal for disabled filters

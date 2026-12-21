@@ -21,9 +21,10 @@ export const getErrorMessage = (error: ApiError, fallbackMessage: string): strin
     return fallbackMessage;
   }
 
-  // Handle case where response.data is a string
+  // Handle case where response.data is a string: a server's HTML error page is never shown as text.
   if (error?.response?.data && typeof error.response.data === 'string') {
-    return error.response.data;
+    const text = error.response.data.trim();
+    return text.startsWith('<') || text.length > 300 ? fallbackMessage : text;
   }
 
   // Fall back to error.message or the fallback

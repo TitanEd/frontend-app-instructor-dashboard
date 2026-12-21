@@ -237,7 +237,7 @@ export const AlertProvider: FC<AlertProviderProps> = ({ children }) => {
               </ActionRow>
             )}
           >
-            <p>{modal.message}</p>
+            <p style={{ whiteSpace: 'pre-line' }}>{modal.message}</p>
           </AlertModal>
         );
       })()}

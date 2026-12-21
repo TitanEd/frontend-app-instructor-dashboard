@@ -161,4 +161,9 @@ describe('errorHandling', () => {
       expect(parseLearnersCount('user1,user2,\nuser3\n')).toBe(3);
     });
   });
+
+  it('never shows a server HTML page as the message', () => {
+    const error = { response: { data: '<!DOCTYPE html><html><title>Page not found</title></html>' } };
+    expect(getErrorMessage(error, 'Fallback')).toBe('Fallback');
+  });
 });

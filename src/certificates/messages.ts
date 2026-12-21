@@ -556,6 +556,11 @@ const messages = defineMessages({
     defaultMessage: 'Error',
     description: 'Title for error modal',
   },
+  csvNoLearners: {
+    id: 'instruct.certificates.csvNoLearners',
+    defaultMessage: 'The file names no learners. Put one username or email address on each line, optionally followed by a comma and a note.',
+    description: 'Error shown when the uploaded certificate exceptions file has no learner in it'
+  },
 });
 
 export default messages;

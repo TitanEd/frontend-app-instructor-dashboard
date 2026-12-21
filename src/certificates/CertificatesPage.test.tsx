@@ -12,6 +12,7 @@ import {
   useRegenerateCertificates,
   useRemoveException,
   useRemoveInvalidation,
+  useSelfGenerationEnabled,
   useToggleCertificateGeneration,
   useUploadBulkExceptionsCsv,
 } from '@src/certificates/data/apiHook';
@@ -191,6 +192,8 @@ describe('CertificatesPage', () => {
       mutate: mockToggleGeneration,
       isPending: false,
     } as unknown as ReturnType<typeof useToggleCertificateGeneration>);
+
+    (useSelfGenerationEnabled as jest.Mock).mockReturnValue({ data: false });
   });
 
   it('renders page with header and tabs', () => {
@@ -805,6 +808,8 @@ describe('CertificatesPage', () => {
     });
 
     it('calls mutation when save is clicked after toggling checkbox', async () => {
+      // The course currently lets learners generate their certificates: unticking turns it off.
+      (useSelfGenerationEnabled as jest.Mock).mockReturnValue({ data: true });
       renderWithAlertAndIntl(<CertificatesPage />);
       const user = userEvent.setup();
 

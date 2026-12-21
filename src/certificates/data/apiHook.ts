@@ -16,6 +16,7 @@ import {
   regenerateCertificates,
   removeException,
   removeInvalidation,
+  getSelfGenerationEnabled,
   toggleCertificateGeneration,
   uploadBulkExceptionsCsv,
 } from '@src/certificates/data/api';
@@ -134,6 +135,17 @@ export const useRemoveInvalidation = (courseId: string) => {
 /**
  * Hook to toggle certificate generation
  */
+/**
+ * Hook for the course's "Student Generated Certificates" setting
+ */
+export const useSelfGenerationEnabled = (courseId: string) => (
+  useQuery({
+    queryKey: certificatesQueryKeys.selfGeneration(courseId),
+    queryFn: () => getSelfGenerationEnabled(courseId),
+    enabled: !!courseId,
+  })
+);
+
 export const useToggleCertificateGeneration = (courseId: string) => {
   const queryClient = useQueryClient();
   return useMutation({

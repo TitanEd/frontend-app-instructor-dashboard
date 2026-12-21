@@ -56,6 +56,7 @@ describe('DisableCertificatesModal', () => {
     await user.click(saveButton);
 
     expect(mockOnConfirm).toHaveBeenCalledTimes(1);
+    expect(mockOnConfirm).toHaveBeenCalledWith(false);
   });
 
   it('calls onClose when close button is clicked', async () => {
@@ -138,5 +139,25 @@ describe('DisableCertificatesModal', () => {
 
     expect(mockOnClose).toHaveBeenCalled();
     expect(mockOnConfirm).not.toHaveBeenCalled();
+  });
+
+  it('starts every opening from the current setting, also after it loaded or changed', async () => {
+    const at = (isOpen: boolean, isEnabled: boolean) => (
+      <IntlProvider locale="en" messages={{}}><DisableCertificatesModal {...defaultProps} isOpen={isOpen} isEnabled={isEnabled} /></IntlProvider>
+    );
+    const { rerender } = renderWithIntl(<DisableCertificatesModal {...defaultProps} isOpen={false} isEnabled={false} />);
+    rerender(at(true, false));
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    rerender(at(false, true));
+    rerender(at(true, true));
+    expect(screen.getByRole('checkbox')).toBeChecked();
+  });
+
+  it('turns the setting on with one save when it is off', async () => {
+    renderWithIntl(<DisableCertificatesModal {...defaultProps} isEnabled={false} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(screen.getByRole('button', { name: messages.save.defaultMessage }));
+    expect(mockOnConfirm).toHaveBeenCalledWith(true);
   });
 });

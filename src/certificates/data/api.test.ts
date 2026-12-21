@@ -193,32 +193,32 @@ describe('Certificate API', () => {
   });
 
   describe('uploadBulkExceptionsCsv', () => {
-    it('uploads CSV file for bulk exceptions', async () => {
-      mockPost.mockResolvedValue({ data: { success: ['user1', 'user2'], errors: [] } });
+    it('grants the learners of the file through the exceptions endpoint, once per note', async () => {
+      mockPost
+        .mockResolvedValueOnce({ data: { success: ['user1', 'user3'], errors: [] } })
+        .mockResolvedValueOnce({ data: { success: [], errors: [{ learner: 'ghost', message: 'User not found' }] } });
+      const csvFile = new File(['user1,Medical leave\nghost,Offline work\n\nuser3,Medical leave\nuser1,again\n'], 'test.csv', { type: 'text/csv' });
 
-      const csvFile = new File(['username,notes\nuser1,note1'], 'test.csv', { type: 'text/csv' });
+      const result = await uploadBulkExceptionsCsv('course-v1:edX+Test+2024', csvFile);
 
-      await uploadBulkExceptionsCsv('course-v1:edX+Test+2024', csvFile);
-
-      expect(mockPost).toHaveBeenCalledWith(
-        'http://localhost:18000/api/instructor/v2/courses/course-v1:edX+Test+2024/certificates/exceptions/bulk',
-        expect.any(FormData),
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }
+      expect(mockPost).toHaveBeenCalledTimes(2);
+      expect(mockPost).toHaveBeenNthCalledWith(
+        1,
+        'http://localhost:18000/api/instructor/v2/courses/course-v1:edX+Test+2024/certificates/exceptions',
+        { learners: ['user1', 'user3'], notes: 'Medical leave' },
       );
+      expect(mockPost).toHaveBeenNthCalledWith(
+        2,
+        'http://localhost:18000/api/instructor/v2/courses/course-v1:edX+Test+2024/certificates/exceptions',
+        { learners: ['ghost'], notes: 'Offline work' },
+      );
+      expect(result).toEqual({ success: ['user1', 'user3'], errors: [{ learner: 'ghost', message: 'User not found' }] });
     });
 
-    it('handles errors when uploading CSV', async () => {
-      mockPost.mockRejectedValue(new Error('Invalid CSV format'));
-
-      const csvFile = new File(['invalid'], 'test.csv', { type: 'text/csv' });
-
-      await expect(
-        uploadBulkExceptionsCsv('course-v1:edX+Test+2024', csvFile)
-      ).rejects.toThrow('Invalid CSV format');
+    it('refuses a file without learners and sends nothing', async () => {
+      const csvFile = new File(['\n\n'], 'empty.csv', { type: 'text/csv' });
+      await expect(uploadBulkExceptionsCsv('course-v1:edX+Test+2024', csvFile)).rejects.toThrow('The file names no learners');
+      expect(mockPost).not.toHaveBeenCalled();
     });
   });
 
