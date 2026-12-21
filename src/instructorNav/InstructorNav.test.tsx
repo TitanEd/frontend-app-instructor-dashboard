@@ -7,6 +7,7 @@ import { useWidgetProps } from '../slots/SlotUtils';
 import { DashboardConfigProvider } from '@src/dashboardConfig/DashboardConfigContext';
 import { instructorDashboardConfig } from '@src/dashboardConfig/configs';
 import userEvent from '@testing-library/user-event';
+import { getSiteConfig } from '@openedx/frontend-base';
 
 jest.mock('react-router-dom', () => ({
   useParams: jest.fn(),
@@ -15,6 +16,11 @@ jest.mock('react-router-dom', () => ({
       {children}
     </a>
   ),
+}));
+
+jest.mock('@openedx/frontend-base', () => ({
+  ...jest.requireActual('@openedx/frontend-base'),
+  getSiteConfig: jest.fn(() => ({ commonAppConfig: {} })),
 }));
 
 jest.mock('@src/data/apiHook', () => ({
@@ -281,5 +287,23 @@ describe('InstructorNav', () => {
       await user.click(externalTab);
       expect(mockClearAlerts).toHaveBeenCalled();
     });
+  });
+
+  it('points Bulk Email at the communications page of the course', () => {
+    (getSiteConfig as jest.Mock).mockReturnValue({
+      commonAppConfig: { COMMUNICATIONS_MICROFRONTEND_URL: 'http://apps.example.com/communications/' },
+    });
+    (useParams as jest.Mock).mockReturnValue({ courseId: 'course-v1:edX+DemoX+Demo_Course', tabId: 'course_info' });
+    (useCourseInfo as jest.Mock).mockReturnValue({
+      data: { tabs: [{ tabId: 'bulk_email', url: '/bulk_email', title: 'Bulk Email', sortOrder: 1 }] },
+      isLoading: false,
+    });
+    (useWidgetProps as jest.Mock).mockReturnValue([]);
+
+    renderNav();
+    expect(screen.getByText('Bulk Email').closest('a')).toHaveAttribute(
+      'href',
+      'http://apps.example.com/communications/courses/course-v1:edX+DemoX+Demo_Course/bulk_email',
+    );
   });
 });

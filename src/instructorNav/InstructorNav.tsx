@@ -76,7 +76,7 @@ const InstructorNav = () => {
               // "Bulk Email" is a page of the communications MFE, not of this app: without its
               // address the tab would open "Page not found".
               const tab = sortedTab.tabId === 'bulk_email' && communicationsUrl
-                ? { ...sortedTab, url: `${communicationsUrl}/courses/${courseId}/bulkemail` }
+                ? { ...sortedTab, url: `${communicationsUrl}/courses/${courseId}/bulk_email` }
                 : sortedTab;
               const isInternal = tab.url.startsWith('/');
               return (

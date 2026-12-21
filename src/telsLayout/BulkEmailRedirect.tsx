@@ -17,7 +17,7 @@ const BulkEmailRedirect = () => {
 
   useEffect(() => {
     if (communicationsUrl) {
-      window.location.replace(`${communicationsUrl}/courses/${courseId}/bulkemail`);
+      window.location.replace(`${communicationsUrl}/courses/${courseId}/bulk_email`);
     }
   }, [communicationsUrl, courseId]);
 
